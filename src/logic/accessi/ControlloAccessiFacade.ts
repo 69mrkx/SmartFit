@@ -9,6 +9,8 @@ import {
 } from "@/logic/comune";
 import type { AccessiRepository } from "@/storage/AccessiRepository";
 import { type EsitoTransito, schemaFiltriTransiti } from "./schemi";
+import type { DispositivoAutenticato, RispostaVarco } from "./tipi";
+import type { ValidazioneAccessoControl } from "./ValidazioneAccessoControl";
 
 /** Righe mostrate al massimo per una ricerca nel registro. */
 export const MASSIMO_TRANSITI = 200;
@@ -36,15 +38,45 @@ export interface RegistroTransiti {
 }
 
 /**
- * Facade del sottosistema ControlloAccessi (ODD 3.1, SDD 4.4). Per ora offre la
- * consultazione del registro dei transiti alla segreteria (RF_CA_3); la validazione
- * al varco (UC_CA_1) e la conferma del passaggio arriveranno con InterfacciaVarco.
+ * Facade del sottosistema ControlloAccessi (ODD 3.1, SDD 4.4). InterfacciaVarco la usa
+ * per autenticare i dispositivi, validare gli accessi (UC_CA_1) e ricevere la conferma
+ * del passaggio; la segreteria per consultare il registro dei transiti (RF_CA_3).
  */
 export class ControlloAccessiFacade {
   constructor(
-    private readonly accessi: AccessiRepository,
+    private readonly control: ValidazioneAccessoControl,
+    private readonly accessi: Pick<AccessiRepository, "cercaTransiti">,
     private readonly orologio: Orologio,
   ) {}
+
+  /** Modello del dispositivo registrato, per scegliere l'adapter del protocollo; null se sconosciuto. */
+  async modelloDispositivo(idDispositivo: string): Promise<string | null> {
+    return this.control.modelloDispositivo(idDispositivo);
+  }
+
+  /**
+   * Il dispositivo deve essere registrato, attivo e presentare la sua chiave (SDD 3.5).
+   * @throws {NonAutorizzatoError} DISPOSITIVO_NON_VALIDO, annotato nel log.
+   */
+  async autenticaDispositivo(idDispositivo: string, chiave: string): Promise<DispositivoAutenticato> {
+    return this.control.autenticaDispositivo(idDispositivo, chiave);
+  }
+
+  /**
+   * Valida il codice letto, registra sempre il transito e restituisce il comando.
+   * Non lancia eccezioni verso il varco: ogni errore diventa BLOCCA (DG_CA_3).
+   */
+  async validaAccesso(dispositivo: DispositivoAutenticato, codiceLetto: string): Promise<RispostaVarco> {
+    return this.control.validaAccesso(dispositivo, codiceLetto);
+  }
+
+  /**
+   * Conferma (o mancata conferma) del passaggio dopo lo sblocco; risponde BLOCCA.
+   * @throws {NonTrovatoError} TRANSITO_NON_TROVATO
+   */
+  async confermaPassaggio(dispositivo: DispositivoAutenticato, idTransito: string, passato: boolean): Promise<RispostaVarco> {
+    return this.control.confermaPassaggio(dispositivo, idTransito, passato);
+  }
 
   /**
    * Transiti di un giorno (oggi se non indicato), dal più recente, filtrati per esito

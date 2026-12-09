@@ -4,11 +4,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { OrologioFisso, type UtenteAutenticato } from "@/logic/comune";
 import { ControlloAccessiFacade } from "@/logic/accessi/ControlloAccessiFacade";
+import type { ValidazioneAccessoControl } from "@/logic/accessi/ValidazioneAccessoControl";
 import { accessiRepository } from "@/storage/AccessiRepository";
 import { prisma } from "@/storage/client";
 
 const SEGRETERIA: UtenteAutenticato = { idAccount: "acc", ruolo: "SEGRETERIA", idProfilo: "addetto" };
-const facade = new ControlloAccessiFacade(accessiRepository, new OrologioFisso(new Date("2027-01-11T09:00:00+01:00")));
+const facade = new ControlloAccessiFacade(
+  {} as ValidazioneAccessoControl,
+  accessiRepository,
+  new OrologioFisso(new Date("2027-01-11T09:00:00+01:00")),
+);
 
 async function svuota() {
   // Il registro è in sola aggiunta: il trigger vieta DELETE, non TRUNCATE (come nel seed).

@@ -1,0 +1,9 @@
+# Collegamento a src/node_modules, creato da npm install (src/scripts/collega-tests.mjs)
+node_modules
+
+# Risultati dei test
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo

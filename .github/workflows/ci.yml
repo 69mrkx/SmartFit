@@ -1,0 +1,46 @@
+# Integrazione continua (SDD 3.3, Test Plan): a ogni pull request installazione,
+# lint, controllo dei tipi, test con coverage e build. Se un passo fallisce la pull
+# request non si può unire.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: smartfit
+          POSTGRES_PASSWORD: smartfit
+          POSTGRES_DB: smartfit
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U smartfit"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://smartfit:smartfit@localhost:5432/smartfit?schema=public
+      CHIAVE_CIFRATURA_CERTIFICATI: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      SEED_PASSWORD: Prova-SmartFit-2027
+      SEED_CHIAVE_VARCO: chiave-simulatore-varco-01
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run db:deploy
+      - run: npm run db:seed
+      - run: npm run test:coverage
+      - run: npm run build

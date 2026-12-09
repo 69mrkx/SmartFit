@@ -1,7 +1,9 @@
 // Configurazione di ESLint. Oltre alle regole di Next.js, fa rispettare con
 // no-restricted-imports le dipendenze tra package descritte nell'ODD (sezione 2,
 // Figura 1) e il pattern Facade (sezione 3.1):
-//  - app/ importa da logic/ solo i file index.ts e non importa mai da storage/;
+//  - app/ importa da logic/ solo i file index.ts e non importa mai da storage/; i
+//    componenti che girano nel browser importano anche schemi.ts, che contiene solo
+//    gli schemi Zod dei form e non porta con sé la facade né Prisma;
 //  - un package di logic/ importa un altro package di logic/ solo dal suo index.ts
 //    e solo se la dipendenza è nella Figura 1 dell'ODD;
 //  - ogni repository di storage/ si importa solo dal suo package di logic/;
@@ -129,8 +131,8 @@ const config = [
           "Una pagina o un endpoint non legge il database: passa dalla facade del sottosistema (SDD 3.1).",
       },
       {
-        regex: "^@/logic/[^/]+/.+",
-        message: "Da app/ si importa solo l'index.ts di un package di logic/ (ODD 3.1).",
+        regex: "^@/logic/[^/]+/(?!schemi$).+",
+        message: "Da app/ si importa solo l'index.ts di un package di logic/, o schemi.ts nei componenti del browser (ODD 3.1).",
       },
     ]),
   },

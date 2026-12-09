@@ -2,7 +2,13 @@
 // Il sistema gira in locale con l'Orologio fissato a lunedì 11/01/2027 alle 09:00,
 // come chiede la TCS; prima di ogni caso la base dati va ripopolata (npm run db:seed).
 // Si lancia da src/ con npm run test:e2e.
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+import { config } from "dotenv";
+
+// DATABASE_URL e SEED_PASSWORD servono ai test per preparare i dati e per accedere.
+// Playwright carica questo file come CommonJS: qui c'è __dirname e non import.meta.
+config({ path: path.join(__dirname, "..", "src", ".env"), quiet: true });
 
 const PORTA = Number(process.env.PORT ?? 3000);
 const URL_BASE = `http://localhost:${PORTA}`;

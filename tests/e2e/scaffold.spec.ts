@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Prova di fumo dello scaffold: il server parte e risponde. I casi di test di
-// sistema della TCS (TC_GAC_*, TC_PC_*, TC_SA_*, TC_CA_*) arriveranno con le pagine.
-test("la home page risponde", async ({ page }) => {
+// Prova di fumo: il server parte e chi non ha una sessione arriva al login.
+test("senza sessione la home porta al login", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "SmartFit" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Accedi" })).toBeVisible();
 });

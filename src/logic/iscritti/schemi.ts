@@ -107,10 +107,10 @@ export function schemaNuovaIscrizione(oggi: Date) {
 /** Credenziale per il varco (RF_GAC_1). */
 export const schemaDatiCredenziale = z.object({
   codice: z
-    .string({ error: "da 4 a 64 lettere maiuscole, cifre o trattini" })
-    .trim()
-    .toUpperCase()
-    .regex(FORMATO_CODICE_CREDENZIALE, "da 4 a 64 lettere maiuscole, cifre o trattini"),
+    .string({ error: "da 4 a 64 lettere, cifre o trattini" })
+    // Gli spazi che separano i gruppi di cifre stampati sulla tessera non contano.
+    .transform((valore) => valore.replace(/\s+/g, "").toUpperCase())
+    .pipe(z.string().regex(FORMATO_CODICE_CREDENZIALE, "da 4 a 64 lettere, cifre o trattini")),
   tipo: z.enum(TIPI_CREDENZIALE, { error: "tessera, codice o scansione" }),
 });
 

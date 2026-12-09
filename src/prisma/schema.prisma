@@ -1,0 +1,394 @@
+// Schema dei dati persistenti di SmartFit.
+// Deriva dall'Entity Class Diagram del RAD (3.4.3), dalle scelte dell'SDD (3.4) e dai
+// class diagram dei sottosistemi nel materiale di lavoro dell'ODD (sezione 4).
+// I commenti "Proprietario" indicano il sottosistema che usa la tabella (SDD 3.2):
+// nessun altro sottosistema la legge o la scrive direttamente.
+//
+// I vincoli di dominio (CHECK) e il trigger che rende il registro dei transiti in sola
+// aggiunta non si possono esprimere nello schema di Prisma: stanno in fondo alla
+// migrazione iniziale, src/prisma/migrations/*_iniziale/migration.sql.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enumerazioni
+// ---------------------------------------------------------------------------
+
+enum Ruolo {
+  SEGRETERIA
+  PERSONAL_TRAINER
+  ISCRITTO
+}
+
+enum TipoCredenziale {
+  TESSERA
+  CODICE
+  SCANSIONE
+}
+
+enum StatoPrenotazione {
+  CONFERMATA
+  ANNULLATA
+}
+
+enum TipoDispositivo {
+  LETTORE
+  TORNELLO
+}
+
+enum EsitoTransito {
+  AUTORIZZATO
+  NEGATO
+}
+
+enum TipoEmail {
+  RIEPILOGO_SOTTOSCRIZIONE
+  CONFERMA_RINNOVO
+  CONFERMA_PRENOTAZIONE
+  CONFERMA_LISTA_ATTESA
+  AVVISO_SUBENTRO
+}
+
+enum StatoInvio {
+  IN_ATTESA
+  INVIATA
+  FALLITA
+}
+
+// ---------------------------------------------------------------------------
+// GestioneIscritti (area GAC)
+// ---------------------------------------------------------------------------
+
+/// Proprietario: GestioneIscritti. Codice fiscale unico (DG_GAC_3).
+model UtenteIscritto {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codiceFiscale          String   @unique @db.Char(16)
+  nome                   String   @db.VarChar(50)
+  cognome                String   @db.VarChar(50)
+  dataNascita            DateTime @db.Date
+  email                  String   @unique @db.VarChar(254)
+  /// Facoltativo: il form di registrazione lo chiede (TCS 3.1) ma il class diagram no.
+  telefono               String?  @db.VarChar(16)
+  /// Addetto che ha registrato l'iscritto (RAD 3.4.3, AddettoSegreteria).
+  idAddettoRegistrazione String?  @db.Uuid
+  registratoIl           DateTime @default(now()) @db.Timestamptz(3)
+
+  addettoRegistrazione AddettoSegreteria?      @relation(fields: [idAddettoRegistrazione], references: [id])
+  abbonamenti          Abbonamento[]
+  certificato          CertificatoMedico?
+  credenziale          Credenziale?
+  account              Account?
+  prenotazioni         Prenotazione[]
+  listeAttesa          IscrizioneListaAttesa[]
+  schede               SchedaAllenamento[]
+  transiti             TransitoVarco[]
+}
+
+/// Proprietario: GestioneIscritti. Listino caricato in configurazione (SDD 3.7).
+model PianoAbbonamento {
+  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome           String  @unique @db.VarChar(100)
+  durataMesi     Int
+  /// Importo in centesimi di euro (ODD 1.2, tipi).
+  costoCentesimi Int
+  includeCorsi   Boolean
+
+  abbonamenti Abbonamento[]
+}
+
+/// Proprietario: GestioneIscritti. Il rinnovo aggiunge una riga e non tocca le
+/// precedenti (DG_GAC_2). Lo stato (Attivo o Scaduto) non è memorizzato: si calcola
+/// con isAttivo(oggi) da decorrenza, scadenza e saldo (SDD 3.4).
+model Abbonamento {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idIscritto          String   @db.Uuid
+  idPiano             String   @db.Uuid
+  dataDecorrenza      DateTime @db.Date
+  /// Calcolata da PianoAbbonamento.calcolaScadenza, mai inserita dall'addetto.
+  dataScadenza        DateTime @db.Date
+  quotaSaldata        Boolean
+  /// Addetto che ha attivato l'abbonamento (RAD 3.4.3).
+  idAddettoSegreteria String?  @db.Uuid
+  creatoIl            DateTime @default(now()) @db.Timestamptz(3)
+
+  iscritto UtenteIscritto     @relation(fields: [idIscritto], references: [id])
+  piano    PianoAbbonamento   @relation(fields: [idPiano], references: [id])
+  addetto  AddettoSegreteria? @relation(fields: [idAddettoSegreteria], references: [id])
+
+  @@index([idIscritto])
+}
+
+/// Proprietario: GestioneIscritti. Medico e file cifrati con AES-256-GCM da
+/// CifraturaCertificati; la data di scadenza resta in chiaro perché serve al varco
+/// (SDD 3.4, DG_GAC_1).
+model CertificatoMedico {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idIscritto             String   @unique @db.Uuid
+  dataScadenza           DateTime @db.Date
+  medicoEmittenteCifrato Bytes
+  allegatoCifrato        Bytes
+  /// application/pdf, image/jpeg o image/png.
+  tipoAllegato           String   @db.VarChar(32)
+  caricatoIl             DateTime @default(now()) @db.Timestamptz(3)
+
+  iscritto UtenteIscritto @relation(fields: [idIscritto], references: [id])
+}
+
+/// Proprietario: GestioneIscritti. Il codice è unico e indicizzato per la verifica
+/// al varco con una sola query (DG_CA_1).
+model Credenziale {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idIscritto String          @unique @db.Uuid
+  codice     String          @unique @db.VarChar(64)
+  tipo       TipoCredenziale
+
+  iscritto UtenteIscritto @relation(fields: [idIscritto], references: [id])
+}
+
+// ---------------------------------------------------------------------------
+// Autenticazione
+// ---------------------------------------------------------------------------
+
+/// Proprietario: Autenticazione. Account creati dai tecnici esterni (RF_GAC_4).
+model AddettoSegreteria {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome    String @db.VarChar(50)
+  cognome String @db.VarChar(50)
+
+  account             Account?
+  iscrittiRegistrati  UtenteIscritto[]
+  abbonamentiAttivati Abbonamento[]
+}
+
+/// Proprietario: Autenticazione. Account creati dai tecnici esterni (RF_GAC_4).
+model PersonalTrainer {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome    String @db.VarChar(50)
+  cognome String @db.VarChar(50)
+
+  account  Account?
+  sessioni SessioneCorso[]
+  schede   SchedaAllenamento[]
+}
+
+/// Proprietario: Autenticazione. Ogni account è collegato a uno solo dei tre profili,
+/// coerente con il ruolo (vincolo CHECK nella migrazione). La password è salvata solo
+/// come hash Argon2 (SDD 3.5).
+model Account {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email              String    @unique @db.VarChar(254)
+  hashPassword       String
+  ruolo              Ruolo
+  /// Vero finché l'utente non cambia la password temporanea.
+  passwordTemporanea Boolean   @default(false)
+  /// Tentativi sbagliati di fila, per l'attesa crescente dopo il quinto (SDD 3.5).
+  tentativiFalliti   Int       @default(0)
+  bloccatoFinoA      DateTime? @db.Timestamptz(3)
+  idIscritto         String?   @unique @db.Uuid
+  idAddetto          String?   @unique @db.Uuid
+  idPersonalTrainer  String?   @unique @db.Uuid
+  creatoIl           DateTime  @default(now()) @db.Timestamptz(3)
+
+  iscritto        UtenteIscritto?    @relation(fields: [idIscritto], references: [id])
+  addetto         AddettoSegreteria? @relation(fields: [idAddetto], references: [id])
+  personalTrainer PersonalTrainer?   @relation(fields: [idPersonalTrainer], references: [id])
+  sessioni        SessioneLogin[]
+}
+
+/// Proprietario: Autenticazione. Sessioni di login attive: il server non tiene stato
+/// in memoria (SDD 3.6). Si salva l'hash del token, non il token.
+model SessioneLogin {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idAccount String   @db.Uuid
+  hashToken String   @unique @db.Char(64)
+  creataIl  DateTime @default(now()) @db.Timestamptz(3)
+  scadenza  DateTime @db.Timestamptz(3)
+
+  account Account @relation(fields: [idAccount], references: [id], onDelete: Cascade)
+
+  @@index([idAccount])
+}
+
+// ---------------------------------------------------------------------------
+// GestionePrenotazioni (area PC)
+// ---------------------------------------------------------------------------
+
+/// Proprietario: GestionePrenotazioni. /postiDisponibili non è memorizzato: è la
+/// capienza meno le prenotazioni confermate (SDD 3.4, DG_PC_1).
+model SessioneCorso {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idPersonalTrainer String   @db.Uuid
+  nomeCorso         String   @db.VarChar(100)
+  data              DateTime @db.Date
+  /// Orari nel formato HH:mm (ODD 1.2, tipi).
+  oraInizio         String   @db.Char(5)
+  oraFine           String   @db.Char(5)
+  sala              String   @db.VarChar(50)
+  capienzaMassima   Int
+
+  personalTrainer PersonalTrainer         @relation(fields: [idPersonalTrainer], references: [id])
+  prenotazioni    Prenotazione[]
+  listaAttesa     IscrizioneListaAttesa[]
+
+  @@index([data])
+}
+
+/// Proprietario: GestionePrenotazioni. Un iscritto ha al massimo una prenotazione
+/// confermata per sessione (indice unico parziale, seconda difesa di DG_PC_1).
+model Prenotazione {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idIscritto String            @db.Uuid
+  idSessione String            @db.Uuid
+  dataOra    DateTime          @db.Timestamptz(3)
+  stato      StatoPrenotazione @default(CONFERMATA)
+
+  iscritto UtenteIscritto @relation(fields: [idIscritto], references: [id])
+  sessione SessioneCorso  @relation(fields: [idSessione], references: [id])
+
+  @@unique([idIscritto, idSessione], map: "Prenotazione_confermata_unica", where: raw("stato = 'CONFERMATA'"))
+  @@index([idSessione, stato])
+  @@index([idIscritto])
+}
+
+/// Proprietario: GestionePrenotazioni. Le posizioni di una sessione sono 1..n senza
+/// buchi; per farle scalare vanno aggiornate in ordine crescente, perché l'unicità
+/// su (sessione, posizione) è controllata riga per riga.
+model IscrizioneListaAttesa {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idIscritto String   @db.Uuid
+  idSessione String   @db.Uuid
+  dataOra    DateTime @db.Timestamptz(3)
+  posizione  Int
+
+  iscritto UtenteIscritto @relation(fields: [idIscritto], references: [id])
+  sessione SessioneCorso  @relation(fields: [idSessione], references: [id])
+
+  @@unique([idIscritto, idSessione])
+  @@unique([idSessione, posizione])
+}
+
+// ---------------------------------------------------------------------------
+// GestioneSchede (area SA)
+// ---------------------------------------------------------------------------
+
+/// Proprietario: GestioneSchede. Catalogo degli esercizi (RF_SA_1).
+model Esercizio {
+  id                   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                 String @unique @db.VarChar(100)
+  gruppoMuscolare      String @db.VarChar(50)
+  descrizione          String
+  istruzioniEsecuzione String
+
+  righe EsercizioScheda[]
+
+  @@index([gruppoMuscolare])
+}
+
+/// Proprietario: GestioneSchede. Legata all'iscritto e al Personal Trainer autore.
+model SchedaAllenamento {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idIscritto        String   @db.Uuid
+  idPersonalTrainer String   @db.Uuid
+  dataInizio        DateTime @db.Date
+  dataFine          DateTime @db.Date
+  note              String   @default("")
+  creataIl          DateTime @default(now()) @db.Timestamptz(3)
+
+  iscritto        UtenteIscritto    @relation(fields: [idIscritto], references: [id])
+  personalTrainer PersonalTrainer   @relation(fields: [idPersonalTrainer], references: [id])
+  righe           EsercizioScheda[]
+
+  @@index([idIscritto])
+}
+
+/// Proprietario: GestioneSchede. Serie, ripetizioni e recupero interi maggiori di
+/// zero, carico maggiore o uguale a zero (DG_SA_2, vincoli CHECK nella migrazione).
+model EsercizioScheda {
+  id              String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idScheda        String  @db.Uuid
+  idEsercizio     String  @db.Uuid
+  /// Ordine della riga nella scheda, da 1.
+  ordine          Int
+  serie           Int
+  ripetizioni     Int
+  caricoKg        Decimal @db.Decimal(6, 2)
+  recuperoSecondi Int
+
+  scheda    SchedaAllenamento @relation(fields: [idScheda], references: [id], onDelete: Cascade)
+  esercizio Esercizio         @relation(fields: [idEsercizio], references: [id])
+
+  @@unique([idScheda, ordine])
+}
+
+// ---------------------------------------------------------------------------
+// ControlloAccessi (area CA)
+// ---------------------------------------------------------------------------
+
+/// Proprietario: ControlloAccessi. Lettori e tornelli con l'hash della loro chiave;
+/// "attivo" falso vuol dire revocato (SDD 3.5, DG_CA_3).
+model DispositivoVarco {
+  id         String          @id @db.VarChar(64)
+  varco      String          @db.VarChar(50)
+  tipo       TipoDispositivo
+  /// Modello registrato: sceglie l'adapter del protocollo (ODD 3.2).
+  modello    String          @db.VarChar(50)
+  hashChiave String
+  attivo     Boolean         @default(true)
+
+  transiti TransitoVarco[]
+}
+
+/// Proprietario: ControlloAccessi. Solo inserimenti: un trigger nella migrazione
+/// rifiuta UPDATE e DELETE (SDD 3.4, DG_CA_3). identificativoLetto conserva il codice
+/// anche quando non corrisponde a nessuna credenziale.
+model TransitoVarco {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idDispositivo       String        @db.VarChar(64)
+  dataOra             DateTime      @db.Timestamptz(3)
+  varco               String        @db.VarChar(50)
+  identificativoLetto String        @db.VarChar(64)
+  idIscritto          String?       @db.Uuid
+  esito               EsitoTransito
+  causale             String        @default("")
+
+  dispositivo DispositivoVarco @relation(fields: [idDispositivo], references: [id])
+  iscritto    UtenteIscritto?  @relation(fields: [idIscritto], references: [id])
+
+  @@index([dataOra])
+  @@index([idIscritto, dataOra])
+  @@index([esito, dataOra])
+}
+
+// ---------------------------------------------------------------------------
+// Notifiche
+// ---------------------------------------------------------------------------
+
+/// Proprietario: Notifiche. E-mail scritte nella transazione dell'operazione e
+/// spedite dopo il commit, fino a tre tentativi (SDD 3.6).
+model NotificaEmail {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tipo          TipoEmail
+  destinatario  String     @db.VarChar(254)
+  oggetto       String     @db.VarChar(200)
+  corpo         String
+  stato         StatoInvio @default(IN_ATTESA)
+  tentativi     Int        @default(0)
+  ultimoErrore  String?
+  dataCreazione DateTime   @default(now()) @db.Timestamptz(3)
+  dataInvio     DateTime?  @db.Timestamptz(3)
+  /// Oggetto a cui si riferisce l'e-mail (per esempio l'abbonamento del riepilogo,
+  /// usato da reinviaRiepilogo, UC_GAC_1 6a). Senza chiave esterna: Notifiche non
+  /// conosce le tabelle degli altri sottosistemi.
+  riferimento   String?    @db.VarChar(64)
+
+  @@index([stato, dataCreazione])
+  @@index([riferimento])
+}

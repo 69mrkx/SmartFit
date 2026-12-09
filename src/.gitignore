@@ -1,0 +1,21 @@
+# Dipendenze
+node_modules/
+
+# Build di Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Client di Prisma generato (si rigenera con npm install o npm run db:generate)
+generated/
+
+# Segreti e configurazione locale
+.env
+.env*.local
+!.env.example
+
+# Log
+npm-debug.log*
+*.log

@@ -1,5 +1,6 @@
 // Oggetti di dati che GestioneIscritti restituisce: mai le entity né i record di
 // Prisma (ODD, materiale di lavoro 1.1, information hiding).
+import type { StatoInvio } from "@/logic/notifiche";
 import type { StatoAbbonamento } from "./Abbonamento";
 import type { TipoCredenziale } from "./Credenziale";
 
@@ -50,6 +51,14 @@ export interface EsitoIscrizione {
   avvisoCertificato: AvvisoCertificato | null;
   /** E-mail di riepilogo accodata, per controllarne l'invio (flusso 6a). */
   idNotificaRiepilogo: string;
+  /** Esito del primo invio del riepilogo: FALLITA porta all'avviso del flusso 6a. */
+  statoRiepilogo: StatoInvio;
+}
+
+/** Abbonamento sottoscritto o rinnovato, con l'esito dell'invio della sua e-mail. */
+export interface EsitoAbbonamento {
+  abbonamento: AbbonamentoDati;
+  statoEmail: StatoInvio;
 }
 
 /** File del certificato decifrato, solo per l'Addetto alla Segreteria. */

@@ -2,7 +2,11 @@
 // testi e i tipi dei dati.
 import { notificheRepository } from "@/storage/NotificheRepository";
 import { NotificheFacade } from "./NotificheFacade";
+import { PostaSmtp } from "./ServizioPosta";
 
-export type { EmailDaInviare, NotificheFacade, StatoInvio } from "./NotificheFacade";
+export type { EmailDaInviare, NotificheFacade, StatoEmail, StatoInvio } from "./NotificheFacade";
+export { INTERVALLO_RIPROVA_MS } from "./NotificheFacade";
 export { componiEmailAbbonamento, TIPI_EMAIL, type DatiEmailAbbonamento, type TipoEmail } from "./ModelliEmail";
-export const notifiche = new NotificheFacade(notificheRepository);
+// Orologio di sistema e non quello fissabile dei test: date di invio e attese si
+// confrontano con dataCreazione, che scrive PostgreSQL con l'ora vera.
+export const notifiche = new NotificheFacade(notificheRepository, PostaSmtp.daAmbiente());

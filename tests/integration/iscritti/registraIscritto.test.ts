@@ -4,13 +4,15 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ConflittoError, creaGiorno, OrologioFisso, type UtenteAutenticato } from "@/logic/comune";
 import { autenticazione } from "@/logic/autenticazione";
-import { notifiche } from "@/logic/notifiche";
+import { NotificheFacade } from "@/logic/notifiche/NotificheFacade";
+import type { MessaggioPosta } from "@/logic/notifiche/ServizioPosta";
 import { CifraturaCertificati } from "@/logic/iscritti/CifraturaCertificati";
 import { GestioneIscrittiFacade } from "@/logic/iscritti/GestioneIscrittiFacade";
 import { GestioneIscrizioneControl } from "@/logic/iscritti/GestioneIscrizioneControl";
 import { OGGI, PIANO_TCS } from "@/prisma/dati-di-prova";
 import { prisma } from "@/storage/client";
 import { iscrittiRepository } from "@/storage/IscrittiRepository";
+import { notificheRepository } from "@/storage/NotificheRepository";
 
 const CF_GIULIA = "DMTGLI98M52F839K";
 const EMAIL_GIULIA = "giulia.damato@example.it";
@@ -18,6 +20,13 @@ const EMAIL_GIULIA = "giulia.damato@example.it";
 let facade: GestioneIscrittiFacade;
 let segreteria: UtenteAutenticato;
 let idPiano: string;
+/** Server di posta finto: il test non dipende dal server SMTP di prova. */
+const postaInviata: MessaggioPosta[] = [];
+const notifiche = new NotificheFacade(notificheRepository, {
+  invia: async (messaggio) => {
+    postaInviata.push(messaggio);
+  },
+});
 
 function iscrizione(modifiche: { anagrafica?: object; certificato?: object; idPiano?: string } = {}) {
   return {
@@ -98,9 +107,11 @@ describe("registraIscritto (UC_GAC_1)", () => {
     expect(notifica).toMatchObject({
       tipo: "RIEPILOGO_SOTTOSCRIZIONE",
       destinatario: EMAIL_GIULIA,
-      stato: "IN_ATTESA",
+      stato: "INVIATA",
       riferimento: esito.abbonamento.id,
     });
+    expect(esito.statoRiepilogo).toBe("INVIATA");
+    expect(postaInviata.at(-1)).toMatchObject({ destinatario: EMAIL_GIULIA, corpo: notifica.corpo });
     const password = notifica.corpo.split("\n").find((riga) => /^[A-Za-z0-9]{12}$/.test(riga.trim()));
     expect(password).toBeDefined();
     expect(account.hashPassword).not.toContain(password!);
@@ -170,7 +181,10 @@ describe("altri servizi della segreteria", () => {
       dataDecorrenza: "2027-04-11",
       quotaSaldata: true,
     });
-    expect(rinnovo).toMatchObject({ stato: "NON_ATTIVO", dataScadenza: creaGiorno(2027, 7, 11) });
+    expect(rinnovo).toMatchObject({
+      abbonamento: { stato: "NON_ATTIVO", dataScadenza: creaGiorno(2027, 7, 11) },
+      statoEmail: "INVIATA",
+    });
 
     await facade.associaCredenziale(segreteria, esito.idIscritto, { codice: "TES-0099", tipo: "TESSERA" });
     expect(await facade.verificaIdoneita("tes-0099")).toEqual({

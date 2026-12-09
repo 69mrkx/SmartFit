@@ -72,3 +72,32 @@ export function scriviGiornoItaliano(data: Date): string {
   const [anno, mese, giorno] = scriviGiornoIso(data).split("-");
   return `${giorno}/${mese}/${anno}`;
 }
+
+const formatoOraItalia = new Intl.DateTimeFormat("en-GB", {
+  timeZone: FUSO_ORARIO,
+  hourCycle: "h23",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+/** Scostamento in millisecondi dell'ora italiana da UTC nell'istante dato (1 o 2 ore). */
+function scostamentoItalia(istante: Date): number {
+  const p = Object.fromEntries(formatoOraItalia.formatToParts(istante).map((x) => [x.type, x.value]));
+  const comeUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second));
+  return comeUtc - Math.floor(istante.getTime() / 1000) * 1000;
+}
+
+/**
+ * L'istante in cui comincia in Italia un giorno (data senza ora), per cercare gli
+ * eventi di quel giorno: il 11/01/2027 comincia alle 23:00 UTC del 10/01/2027.
+ */
+export function inizioGiornoItaliano(giorno: Date): Date {
+  const mezzanotteUtc = soloGiorno(giorno).getTime();
+  const prova = mezzanotteUtc - scostamentoItalia(new Date(mezzanotteUtc));
+  // Nei giorni del cambio d'ora lo scostamento a mezzanotte può differire: si ricontrolla.
+  return new Date(mezzanotteUtc - scostamentoItalia(new Date(prova)));
+}

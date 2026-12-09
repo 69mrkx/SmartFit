@@ -12,12 +12,15 @@ import {
   GIULIA,
   listino,
   PIANO_TCS,
+  postaPer,
   query,
+  svuotaPostaPer,
 } from "./supporto";
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Il portale della segreteria è per desktop");
   await cancellaGiulia();
+  svuotaPostaPer(GIULIA.email);
   await accediComeSegreteria(page);
   await page.getByRole("link", { name: /Nuovo Iscritto/ }).click();
   await expect(page.getByRole("heading", { name: "Nuovo iscritto" })).toBeVisible();
@@ -140,6 +143,11 @@ async function controllaIscrizione(page: import("@playwright/test").Page) {
     [GIULIA.email],
   );
   expect(notifica?.corpo).toMatch(/password temporanea\n[A-Za-z0-9]{12}\n/);
+  // "Nel server di prova c'è l'e-mail di riepilogo" (TCS 3.1).
+  await expect.poll(() => postaPer(GIULIA.email).length).toBe(1);
+  await expect(
+    page.getByText(`E-mail di riepilogo con la password temporanea inviata a ${GIULIA.email}`),
+  ).toBeVisible();
 }
 
 test("TC_GAC_14: registra l'iscritto senza certificato e avvisa", async ({ page }) => {

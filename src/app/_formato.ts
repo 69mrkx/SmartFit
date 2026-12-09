@@ -16,3 +16,18 @@ export function data(giorno: Date): string {
 export function oggiIso(): string {
   return scriviGiornoIso(giornoDi(creaOrologio().adesso()));
 }
+
+const formatoDataOra = new Intl.DateTimeFormat("it-IT", {
+  timeZone: "Europe/Rome",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+/** Un istante come "gg/mm/aaaa, hh:mm:ss" in ora italiana. */
+export function dataOra(istante: Date): string {
+  return formatoDataOra.format(istante);
+}

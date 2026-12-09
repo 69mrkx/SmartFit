@@ -1,6 +1,8 @@
 // Supporto ai test di sistema della GAC: accesso della segreteria, file di prova e
 // controlli sulla base dati. Le credenziali di prova sono quelle del seed (TCS 2).
 // La base dati si legge con pg e SQL, da osservatore esterno, senza il codice del sistema.
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import pg from "pg";
 
@@ -96,4 +98,47 @@ export async function cancellaGiulia() {
     await query(`DELETE FROM "${tabella}" WHERE "idIscritto" = $1`, [id]);
   }
   await query(`DELETE FROM "UtenteIscritto" WHERE id = $1`, [id]);
+}
+
+// Server SMTP di prova (src/scripts/server-posta.mjs): salva le e-mail ricevute in
+// tests/posta-ricevuta e rifiuta i destinatari scritti in rifiuta.txt.
+const POSTA = path.join(__dirname, "..", "..", "posta-ricevuta");
+const RIFIUTA = path.join(POSTA, "rifiuta.txt");
+
+interface EmailRicevuta {
+  destinatari: string[];
+  messaggio: string;
+}
+
+/** Le e-mail che il server di prova ha ricevuto per un destinatario. */
+export function postaPer(destinatario: string): EmailRicevuta[] {
+  if (!existsSync(POSTA)) {
+    return [];
+  }
+  return readdirSync(POSTA)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(path.join(POSTA, f), "utf8")) as EmailRicevuta)
+    .filter((e) => e.destinatari.includes(destinatario));
+}
+
+/** Svuota la casella di prova di un destinatario. */
+export function svuotaPostaPer(destinatario: string) {
+  if (!existsSync(POSTA)) {
+    return;
+  }
+  for (const f of readdirSync(POSTA).filter((f) => f.endsWith(".json"))) {
+    const email = JSON.parse(readFileSync(path.join(POSTA, f), "utf8")) as EmailRicevuta;
+    if (email.destinatari.includes(destinatario)) {
+      rmSync(path.join(POSTA, f));
+    }
+  }
+}
+
+/** Il server di prova rifiuta (codice 550) le e-mail per questi indirizzi; senza argomenti le accetta tutte. */
+export function rifiutaPostaPer(...destinatari: string[]) {
+  if (destinatari.length === 0) {
+    rmSync(RIFIUTA, { force: true });
+  } else {
+    writeFileSync(RIFIUTA, destinatari.join("\n"));
+  }
 }

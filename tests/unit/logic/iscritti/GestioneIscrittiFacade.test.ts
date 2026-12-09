@@ -37,16 +37,18 @@ const certificato = {
 
 function creaFacade() {
   const control = {
-    registraIscritto: vi.fn().mockResolvedValue({ idIscritto: "i1" }),
+    registraIscritto: vi.fn().mockResolvedValue({ idIscritto: "i1", idNotificaRiepilogo: "n1" }),
+    spedisciEmail: vi.fn().mockResolvedValue("FALLITA"),
+    statoEmailAbbonamento: vi.fn().mockResolvedValue(null),
     cercaIscritto: vi.fn().mockResolvedValue([]),
     leggiScheda: vi.fn(),
     modificaDatiAnagrafici: vi.fn(),
     elencaPianiAbbonamento: vi.fn().mockResolvedValue([]),
-    aggiungiAbbonamento: vi.fn(),
+    aggiungiAbbonamento: vi.fn().mockResolvedValue({ abbonamento: { id: "a1" }, idNotifica: "n2" }),
     caricaCertificato: vi.fn(),
     leggiCertificato: vi.fn(),
     associaCredenziale: vi.fn(),
-    reinviaRiepilogo: vi.fn(),
+    reinviaRiepilogo: vi.fn().mockResolvedValue("INVIATA"),
     leggiProfiloIscritto: vi.fn(),
     verificaIdoneita: vi.fn(),
   };
@@ -73,6 +75,22 @@ describe("GestioneIscrittiFacade", () => {
     expect(validi.anagrafica.telefono).toBeNull();
     expect(idAddetto).toBe("addetto");
     expect(oggiRicevuto).toEqual(oggi);
+  });
+
+  it("dopo il commit spedisce il riepilogo; se non parte l'iscrizione resta valida (6a)", async () => {
+    const esito = await f.facade.registraIscritto(SEGRETERIA, iscrizione);
+    expect(f.control.spedisciEmail).toHaveBeenCalledWith("n1");
+    expect(f.control.spedisciEmail.mock.invocationCallOrder[0]).toBeGreaterThan(f.transazione.mock.invocationCallOrder[0]!);
+    expect(esito).toMatchObject({ idIscritto: "i1", statoRiepilogo: "FALLITA" });
+  });
+
+  it("sottoscrizione e rinnovo spediscono l'e-mail dopo il commit", async () => {
+    f.control.spedisciEmail.mockResolvedValue("INVIATA");
+    expect(await f.facade.rinnovaAbbonamento(SEGRETERIA, ID, iscrizione.sottoscrizione)).toEqual({
+      abbonamento: { id: "a1" },
+      statoEmail: "INVIATA",
+    });
+    expect(f.control.spedisciEmail).toHaveBeenCalledWith("n2");
   });
 
   it("con dati non validi non apre nessuna transazione (flusso 4b)", async () => {
@@ -106,8 +124,11 @@ describe("GestioneIscrittiFacade", () => {
     await f.facade.leggiCertificato(SEGRETERIA, ID);
     await f.facade.associaCredenziale(SEGRETERIA, ID, { codice: "tes-0009", tipo: "TESSERA" });
     expect(f.control.associaCredenziale).toHaveBeenCalledWith(tx, ID, { codice: "TES-0009", tipo: "TESSERA" });
-    await f.facade.reinviaRiepilogo(SEGRETERIA, ID);
+    expect(await f.facade.reinviaRiepilogo(SEGRETERIA, ID)).toBe("INVIATA");
     expect(f.control.reinviaRiepilogo).toHaveBeenCalledWith(ID);
+    await f.facade.statoEmailAbbonamento(SEGRETERIA, ID);
+    expect(f.control.statoEmailAbbonamento).toHaveBeenCalledWith(ID);
+    await expect(f.facade.statoEmailAbbonamento(ISCRITTO, ID)).rejects.toThrow(NonAutorizzatoError);
   });
 
   it("rifiuta un identificativo non valido", async () => {

@@ -1,6 +1,6 @@
 import { ConflittoError, NonTrovatoError, scriviGiornoItaliano } from "@/logic/comune";
 import type { AutenticazioneFacade } from "@/logic/autenticazione";
-import { componiEmailAbbonamento, type NotificheFacade } from "@/logic/notifiche";
+import { componiEmailAbbonamento, type NotificheFacade, type StatoEmail, type StatoInvio } from "@/logic/notifiche";
 import type { Transazione } from "@/storage";
 import type { IscrittiRepository } from "@/storage/IscrittiRepository";
 import { Abbonamento } from "./Abbonamento";
@@ -43,7 +43,10 @@ export class GestioneIscrizioneControl {
   constructor(
     private readonly iscritti: IscrittiRepository,
     private readonly autenticazione: Pick<AutenticazioneFacade, "creaAccountIscritto" | "aggiornaEmailIscritto">,
-    private readonly notifiche: Pick<NotificheFacade, "accodaEmail" | "reinviaPerRiferimento">,
+    private readonly notifiche: Pick<
+      NotificheFacade,
+      "accodaEmail" | "spedisci" | "reinviaPerRiferimento" | "statoPerRiferimento"
+    >,
     private readonly cifratura: () => CifraturaCertificati,
   ) {}
 
@@ -58,7 +61,7 @@ export class GestioneIscrizioneControl {
     dati: NuovaIscrizioneValida,
     idAddetto: string | null,
     oggi: Date,
-  ): Promise<EsitoIscrizione> {
+  ): Promise<Omit<EsitoIscrizione, "statoRiepilogo">> {
     const { anagrafica, sottoscrizione, certificato } = dati;
     const esistente = await this.iscritti.trovaPerCodiceFiscale(anagrafica.codiceFiscale, tx);
     if (esistente) {
@@ -143,7 +146,7 @@ export class GestioneIscrizioneControl {
     idAddetto: string | null,
     tipo: "RIEPILOGO_SOTTOSCRIZIONE" | "CONFERMA_RINNOVO",
     oggi: Date,
-  ): Promise<AbbonamentoDati> {
+  ): Promise<{ abbonamento: AbbonamentoDati; idNotifica: string }> {
     const iscritto = await this.iscritti.leggi(idIscritto, tx);
     if (!iscritto) {
       throw new NonTrovatoError("ISCRITTO_NON_TROVATO");
@@ -155,8 +158,13 @@ export class GestioneIscrizioneControl {
       decorrenza: scriviGiornoItaliano(abbonamento.dataDecorrenza),
       scadenza: scriviGiornoItaliano(abbonamento.dataScadenza),
     });
-    await this.notifiche.accodaEmail(tx, { tipo, destinatario: iscritto.email, ...email, riferimento: abbonamento.id });
-    return datiAbbonamento(abbonamento, oggi);
+    const idNotifica = await this.notifiche.accodaEmail(tx, {
+      tipo,
+      destinatario: iscritto.email,
+      ...email,
+      riferimento: abbonamento.id,
+    });
+    return { abbonamento: datiAbbonamento(abbonamento, oggi), idNotifica };
   }
 
   /** @throws {NonTrovatoError} ISCRITTO_NON_TROVATO */
@@ -202,13 +210,24 @@ export class GestioneIscrizioneControl {
     await this.iscritti.associaCredenziale(idIscritto, credenziale, tx);
   }
 
+  /** Spedisce un'e-mail accodata, dopo il commit della transazione che l'ha scritta. */
+  async spedisciEmail(idNotifica: string): Promise<StatoInvio> {
+    return this.notifiche.spedisci(idNotifica);
+  }
+
+  /** Tipo e stato dell'ultima e-mail dell'abbonamento (riepilogo o conferma di rinnovo). */
+  async statoEmailAbbonamento(idAbbonamento: string): Promise<StatoEmail | null> {
+    return this.notifiche.statoPerRiferimento(idAbbonamento);
+  }
+
   /**
-   * Flusso 6a di UC_GAC_1: rimette in coda il riepilogo non inviato.
+   * Flusso 6a di UC_GAC_1: rispedisce l'ultima e-mail dell'abbonamento non inviata,
+   * cioè il riepilogo o la conferma del rinnovo.
    * @throws {NonTrovatoError} NOTIFICA_NON_TROVATA
    * @throws {OperazioneNonConsentitaError} GIA_INVIATA
    */
-  async reinviaRiepilogo(idAbbonamento: string): Promise<void> {
-    await this.notifiche.reinviaPerRiferimento(idAbbonamento, "RIEPILOGO_SOTTOSCRIZIONE");
+  async reinviaRiepilogo(idAbbonamento: string): Promise<StatoInvio> {
+    return this.notifiche.reinviaPerRiferimento(idAbbonamento);
   }
 
   async leggiProfiloIscritto(riferimento: RiferimentoIscritto): Promise<ProfiloIscritto | null> {

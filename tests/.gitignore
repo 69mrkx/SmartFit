@@ -7,3 +7,6 @@ playwright-report/
 test-results/
 blob-report/
 *.tsbuildinfo
+
+# E-mail ricevute dal server SMTP di prova (src/scripts/server-posta.mjs)
+posta-ricevuta/

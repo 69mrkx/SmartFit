@@ -7,6 +7,7 @@ import {
   type UtenteAutenticato,
   valida,
 } from "@/logic/comune";
+import type { StatoEmail, StatoInvio } from "@/logic/notifiche";
 import { eseguiInTransazione, type Transazione } from "@/storage";
 import type { GestioneIscrizioneControl } from "./GestioneIscrizioneControl";
 import {
@@ -19,7 +20,7 @@ import {
   schemaTestoRicerca,
 } from "./schemi";
 import type {
-  AbbonamentoDati,
+  EsitoAbbonamento,
   EsitoIdoneita,
   EsitoIscrizione,
   FileCertificato,
@@ -55,7 +56,9 @@ export class GestioneIscrittiFacade {
   ) {}
 
   /**
-   * UC_GAC_1: registra un nuovo iscritto con il suo primo abbonamento.
+   * UC_GAC_1: registra un nuovo iscritto con il suo primo abbonamento. Dopo il commit
+   * spedisce il riepilogo; se il server di posta non risponde l'iscrizione resta valida
+   * e statoRiepilogo è FALLITA (flusso 6a).
    * @throws {DatiNonValidiError} DATI_NON_VALIDI con i campi sbagliati (flusso 4b).
    * @throws {ConflittoError} CF_GIA_PRESENTE con idEsistente (4a) o EMAIL_GIA_PRESENTE.
    * @throws {NonTrovatoError} PIANO_NON_TROVATO
@@ -65,11 +68,12 @@ export class GestioneIscrittiFacade {
     const addetto = this.richiediSegreteria(utente);
     const oggi = this.oggi();
     const validi = valida(schemaNuovaIscrizione(oggi), dati);
-    return this.transazione(
+    const esito = await this.transazione(
       (tx) => this.control.registraIscritto(tx, validi, addetto.idProfilo, oggi),
       TIMEOUT_REGISTRAZIONE_MS,
       "TIMEOUT_REGISTRAZIONE",
     );
+    return { ...esito, statoRiepilogo: await this.control.spedisciEmail(esito.idNotificaRiepilogo) };
   }
 
   /** Cerca per codice fiscale, e-mail o cognome; restituisce schede senza dati sanitari. */
@@ -109,7 +113,7 @@ export class GestioneIscrittiFacade {
     utente: UtenteAutenticato | null,
     idIscritto: unknown,
     dati: unknown,
-  ): Promise<AbbonamentoDati> {
+  ): Promise<EsitoAbbonamento> {
     return this.aggiungiAbbonamento(utente, idIscritto, dati, "RIEPILOGO_SOTTOSCRIZIONE");
   }
 
@@ -121,7 +125,7 @@ export class GestioneIscrittiFacade {
     utente: UtenteAutenticato | null,
     idIscritto: unknown,
     dati: unknown,
-  ): Promise<AbbonamentoDati> {
+  ): Promise<EsitoAbbonamento> {
     return this.aggiungiAbbonamento(utente, idIscritto, dati, "CONFERMA_RINNOVO");
   }
 
@@ -159,13 +163,20 @@ export class GestioneIscrittiFacade {
   }
 
   /**
-   * UC_GAC_1 flusso 6a: ripete l'invio del riepilogo legato all'abbonamento.
+   * UC_GAC_1 flusso 6a: ripete subito l'invio dell'ultima e-mail dell'abbonamento.
+   * @returns lo stato dopo il nuovo tentativo.
    * @throws {NonTrovatoError} NOTIFICA_NON_TROVATA
    * @throws {OperazioneNonConsentitaError} GIA_INVIATA
    */
-  async reinviaRiepilogo(utente: UtenteAutenticato | null, idAbbonamento: unknown): Promise<void> {
+  async reinviaRiepilogo(utente: UtenteAutenticato | null, idAbbonamento: unknown): Promise<StatoInvio> {
     this.richiediSegreteria(utente);
-    await this.control.reinviaRiepilogo(valida(schemaId, idAbbonamento));
+    return this.control.reinviaRiepilogo(valida(schemaId, idAbbonamento));
+  }
+
+  /** Tipo e stato dell'ultima e-mail dell'abbonamento, per la scheda (flusso 6a). */
+  async statoEmailAbbonamento(utente: UtenteAutenticato | null, idAbbonamento: unknown): Promise<StatoEmail | null> {
+    this.richiediSegreteria(utente);
+    return this.control.statoEmailAbbonamento(valida(schemaId, idAbbonamento));
   }
 
   /** Per GestionePrenotazioni e GestioneSchede: solo nome, cognome ed e-mail. */
@@ -183,14 +194,15 @@ export class GestioneIscrittiFacade {
     idIscritto: unknown,
     dati: unknown,
     tipo: "RIEPILOGO_SOTTOSCRIZIONE" | "CONFERMA_RINNOVO",
-  ): Promise<AbbonamentoDati> {
+  ): Promise<EsitoAbbonamento> {
     const addetto = this.richiediSegreteria(utente);
     const id = valida(schemaId, idIscritto);
     const sottoscrizione = valida(schemaDatiSottoscrizione, dati);
     const oggi = this.oggi();
-    return this.transazione((tx) =>
+    const { abbonamento, idNotifica } = await this.transazione((tx) =>
       this.control.aggiungiAbbonamento(tx, id, sottoscrizione, addetto.idProfilo, tipo, oggi),
     );
+    return { abbonamento, statoEmail: await this.control.spedisciEmail(idNotifica) };
   }
 
   /** Matrice degli accessi (SDD 3.5): i servizi di questo package sono della segreteria. */

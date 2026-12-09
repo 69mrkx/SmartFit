@@ -107,7 +107,7 @@ export class IscrittiRepository {
     return db.utenteIscritto.findUnique({ where: { id }, include: COMPLETO });
   }
 
-  /** Cerca per codice fiscale o e-mail esatti, oppure per inizio del cognome. */
+  /** Cerca per codice fiscale o e-mail esatti, oppure per inizio del cognome o del nome. */
   async cerca(testo: string, limite = 50): Promise<RecordIscrittoCompleto[]> {
     return prisma().utenteIscritto.findMany({
       where: {
@@ -115,6 +115,7 @@ export class IscrittiRepository {
           { codiceFiscale: testo.toUpperCase() },
           { email: { equals: testo, mode: "insensitive" } },
           { cognome: { startsWith: testo, mode: "insensitive" } },
+          { nome: { startsWith: testo, mode: "insensitive" } },
         ],
       },
       include: COMPLETO,

@@ -5,7 +5,7 @@ import { sessioneRichiesta } from "@/app/_sessione";
 
 export const metadata = { title: "Home Segreteria · SmartFit" };
 
-const OPERAZIONI: { titolo: string; testo: string; icona: NomeIcona; href?: string }[] = [
+const OPERAZIONI: { titolo: string; testo: string; icona: NomeIcona; href: string }[] = [
   {
     titolo: "Nuovo Iscritto",
     testo: "Registra un nuovo iscritto con dati anagrafici, certificato medico e abbonamento.",
@@ -22,6 +22,7 @@ const OPERAZIONI: { titolo: string; testo: string; icona: NomeIcona; href?: stri
     titolo: "Registro Transiti",
     testo: "Consulta gli ingressi ai tornelli con data, varco ed esito.",
     icona: "list",
+    href: "/segreteria/transiti",
   },
 ];
 
@@ -33,30 +34,19 @@ export default async function HomeSegreteria() {
     <>
       <TitoloPagina titolo={`${saluto}, ${nome}`} sottotitolo="Scegli l'operazione da svolgere." />
       <div className="riga">
-        {OPERAZIONI.map((o) => {
-          const contenuto = (
-            <>
-              <span className="icona-riquadro">
-                <Icona nome={o.icona} dimensione={24} />
-              </span>
-              <h2 className="h2">{o.titolo}</h2>
-              <p className="muted">{o.testo}</p>
-              <span className="apri">
-                {o.href ? "Apri" : "Disponibile con il controllo accessi"}
-                {o.href ? <Icona nome="chevron-right" dimensione={16} /> : null}
-              </span>
-            </>
-          );
-          return o.href ? (
-            <Link key={o.titolo} href={o.href} className="card card-operazione card-flessibile">
-              {contenuto}
-            </Link>
-          ) : (
-            <div key={o.titolo} className="card card-operazione card-flessibile card-disattivata" aria-disabled>
-              {contenuto}
-            </div>
-          );
-        })}
+        {OPERAZIONI.map((o) => (
+          <Link key={o.titolo} href={o.href} className="card card-operazione card-flessibile">
+            <span className="icona-riquadro">
+              <Icona nome={o.icona} dimensione={24} />
+            </span>
+            <h2 className="h2">{o.titolo}</h2>
+            <p className="muted">{o.testo}</p>
+            <span className="apri">
+              Apri
+              <Icona nome="chevron-right" dimensione={16} />
+            </span>
+          </Link>
+        ))}
       </div>
     </>
   );

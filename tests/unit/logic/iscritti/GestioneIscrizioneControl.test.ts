@@ -59,7 +59,12 @@ function creaMock() {
     creaAccountIscritto: vi.fn().mockResolvedValue("Temporanea12"),
     aggiornaEmailIscritto: vi.fn(),
   };
-  const notifiche = { accodaEmail: vi.fn().mockResolvedValue("n1"), reinviaPerRiferimento: vi.fn() };
+  const notifiche = {
+    accodaEmail: vi.fn().mockResolvedValue("n1"),
+    spedisci: vi.fn().mockResolvedValue("INVIATA"),
+    reinviaPerRiferimento: vi.fn().mockResolvedValue("INVIATA"),
+    statoPerRiferimento: vi.fn().mockResolvedValue({ tipo: "CONFERMA_RINNOVO", stato: "FALLITA" }),
+  };
   const cifratura = new CifraturaCertificati(randomBytes(32));
   const control = new GestioneIscrizioneControl(
     repo as unknown as IscrittiRepository,
@@ -125,7 +130,7 @@ describe("registraIscritto", () => {
 
 describe("altri servizi", () => {
   it("aggiunge un abbonamento e accoda la conferma di rinnovo senza password", async () => {
-    const abbonamento = await m.control.aggiungiAbbonamento(
+    const { abbonamento, idNotifica } = await m.control.aggiungiAbbonamento(
       tx,
       "i1",
       { idPiano: "p1", dataDecorrenza: creaGiorno(2027, 4, 11), quotaSaldata: true },
@@ -134,6 +139,7 @@ describe("altri servizi", () => {
       oggi,
     );
     expect(abbonamento).toMatchObject({ stato: "NON_ATTIVO", dataScadenza: creaGiorno(2027, 7, 11) });
+    expect(idNotifica).toBe("n1");
     expect(m.notifiche.accodaEmail.mock.calls[0]![1]).toMatchObject({ tipo: "CONFERMA_RINNOVO", riferimento: "a1" });
   });
 
@@ -208,9 +214,11 @@ describe("altri servizi", () => {
     expect(await m.control.leggiProfiloIscritto({ codiceFiscale: "X" })).toBeNull();
   });
 
-  it("elenca il listino e reinvia il riepilogo", async () => {
+  it("elenca il listino e reinvia l'ultima e-mail dell'abbonamento, riepilogo o conferma (6a)", async () => {
     expect(await m.control.elencaPianiAbbonamento()).toEqual([PIANO]);
-    await m.control.reinviaRiepilogo("a1");
-    expect(m.notifiche.reinviaPerRiferimento).toHaveBeenCalledWith("a1", "RIEPILOGO_SOTTOSCRIZIONE");
+    expect(await m.control.reinviaRiepilogo("a1")).toBe("INVIATA");
+    expect(m.notifiche.reinviaPerRiferimento).toHaveBeenCalledWith("a1");
+    expect(await m.control.statoEmailAbbonamento("a1")).toEqual({ tipo: "CONFERMA_RINNOVO", stato: "FALLITA" });
+    expect(await m.control.spedisciEmail("n1")).toBe("INVIATA");
   });
 });

@@ -18,7 +18,12 @@ export function prisma(): PrismaClient {
     if (!connectionString) {
       throw new Error("DATABASE_URL non è impostata: copia src/.env.example in src/.env");
     }
-    globale.smartfitPrisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+    // Sessione del database in UTC: con un altro fuso (per esempio Europe/Berlin, il
+    // predefinito di PostgreSQL su Windows in Italia) l'adapter legge le colonne
+    // timestamptz spostate di un'ora, e con loro scadenze delle sessioni e transiti.
+    globale.smartfitPrisma = new PrismaClient({
+      adapter: new PrismaPg({ connectionString, options: "-c TimeZone=UTC" }),
+    });
   }
   return globale.smartfitPrisma;
 }

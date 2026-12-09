@@ -400,6 +400,14 @@ h3 {
   text-decoration: underline;
 }
 
+.avviso > p {
+  flex: 1;
+}
+
+.avviso form {
+  flex: 0 0 auto;
+}
+
 .avviso-successo {
   background: var(--status-low-bg);
   border-color: var(--status-low-border);
@@ -447,10 +455,6 @@ h3 {
   gap: 6px;
 }
 
-.card-disattivata {
-  opacity: 0.6;
-}
-
 /* Tabella dei risultati */
 .tabella {
   background: var(--bg-card);
@@ -481,6 +485,10 @@ h3 {
 
 .tabella td:last-child {
   text-align: right;
+}
+
+.tabella td.testo {
+  text-align: left;
 }
 
 /* Scheda dell'iscritto */
@@ -651,4 +659,17 @@ h3 {
 
 [hidden] {
   display: none !important;
+}
+
+/* Filtri del registro dei transiti */
+.filtri {
+  align-items: flex-end;
+}
+
+.filtri > .campo {
+  flex: 1;
+}
+
+.filtri > .pulsante {
+  flex: 0 0 auto;
 }

@@ -34,14 +34,23 @@ export default defineConfig({
     // La web app dell'iscritto è pensata per lo smartphone (SDD 3.3).
     { name: "smartphone", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    command: "npm run dev",
-    cwd: "../src",
-    url: URL_BASE,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    env: {
-      SMARTFIT_ORA_FISSA: process.env.SMARTFIT_ORA_FISSA ?? "2027-01-11T09:00:00+01:00",
+  webServer: [
+    {
+      command: "npm run dev",
+      cwd: "../src",
+      url: URL_BASE,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: {
+        SMARTFIT_ORA_FISSA: process.env.SMARTFIT_ORA_FISSA ?? "2027-01-11T09:00:00+01:00",
+      },
     },
-  },
+    {
+      // Server SMTP di prova: le e-mail finiscono in tests/posta-ricevuta (TP 3).
+      command: "npm run posta",
+      cwd: "../src",
+      port: Number(process.env.SMTP_PORT ?? 1025),
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

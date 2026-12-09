@@ -2,17 +2,33 @@ import { Icona } from "@/app/_componenti/Icona";
 import { Avviso, Badge, Indietro, LinkPulsante, TitoloPagina } from "@/app/_componenti/ui";
 import { data, oggiIso } from "@/app/_formato";
 import { abbonamentoCorrente, badgeAbbonamento, badgeCertificato } from "@/app/segreteria/_stato";
+import { reinviaEmail } from "@/app/segreteria/azioni";
+import { gestioneIscritti } from "@/logic/iscritti";
+import type { TipoEmail } from "@/logic/notifiche";
 import { leggiSchedaPagina } from "./_scheda";
 
 export const metadata = { title: "Scheda iscritto · SmartFit" };
 
-const ESITI: Record<string, string> = {
-  registrato: "Iscritto registrato e abbonamento attivato. E-mail di riepilogo con la password temporanea inviata a {email}.",
-  abbonamento: "Abbonamento attivato. E-mail di conferma inviata a {email}.",
-  rinnovo: "Abbonamento rinnovato. E-mail di conferma inviata a {email}.",
-  modifica: "Dati anagrafici aggiornati.",
-  certificato: "Certificato medico salvato.",
-  credenziale: "Credenziale associata: l'iscritto può entrare dai tornelli.",
+/** Messaggio dell'operazione appena conclusa e, se è partita, la frase sull'e-mail. */
+const ESITI: Record<string, [string, string?]> = {
+  registrato: [
+    "Iscritto registrato e abbonamento attivato.",
+    "E-mail di riepilogo con la password temporanea inviata a {email}.",
+  ],
+  abbonamento: ["Abbonamento attivato.", "E-mail di riepilogo inviata a {email}."],
+  rinnovo: ["Abbonamento rinnovato.", "E-mail di conferma inviata a {email}."],
+  reinvio: ["E-mail reinviata a {email}."],
+  modifica: ["Dati anagrafici aggiornati."],
+  certificato: ["Certificato medico salvato."],
+  credenziale: ["Credenziale associata: l'iscritto può entrare dai tornelli."],
+};
+
+const NOME_EMAIL: Record<TipoEmail, string> = {
+  RIEPILOGO_SOTTOSCRIZIONE: "di riepilogo",
+  CONFERMA_RINNOVO: "di conferma del rinnovo",
+  CONFERMA_PRENOTAZIONE: "di conferma",
+  CONFERMA_LISTA_ATTESA: "di conferma",
+  AVVISO_SUBENTRO: "di avviso",
 };
 
 const AVVISI: Record<string, string> = {
@@ -28,22 +44,44 @@ export default async function PaginaScheda({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ esito?: string; avviso?: string }>;
+  searchParams: Promise<{ esito?: string; avviso?: string; posta?: string }>;
 }) {
-  const { scheda } = await leggiSchedaPagina(params);
-  const { esito, avviso } = await searchParams;
+  const { scheda, utente } = await leggiSchedaPagina(params);
+  const { esito, avviso, posta } = await searchParams;
   const oggi = oggiIso();
   const abbonamento = abbonamentoCorrente(scheda);
   const statoAbbonamento = badgeAbbonamento(abbonamento);
   const statoCertificato = badgeCertificato(scheda.certificato, oggi);
   const base = `/segreteria/iscritti/${scheda.id}`;
-  const messaggio = esito ? ESITI[esito]?.replace("{email}", scheda.email) : undefined;
+  const [fatto, emailPartita] = (esito && ESITI[esito]) || [];
+  const messaggio = fatto
+    ? [fatto, posta === "fallita" ? undefined : emailPartita].filter(Boolean).join(" ").replace("{email}", scheda.email)
+    : undefined;
+  // Flusso 6a: l'e-mail dell'ultimo abbonamento registrato (anche un rinnovo che non
+  // è ancora cominciato) non è partita.
+  const ultimo = scheda.abbonamenti.at(-1);
+  const email = ultimo ? await gestioneIscritti.statoEmailAbbonamento(utente, ultimo.id) : null;
 
   return (
     <>
       <Indietro href={`/segreteria/iscritti?q=${encodeURIComponent(scheda.cognome)}`}>Ricerca Iscritto</Indietro>
       <TitoloPagina titolo="Scheda iscritto" />
       {messaggio ? <Avviso esito="successo">{messaggio}</Avviso> : null}
+      {email?.stato === "FALLITA" && ultimo ? (
+        <div className="avviso avviso-errore" role="alert">
+          <p>
+            L&apos;abbonamento è registrato, ma l&apos;e-mail {NOME_EMAIL[email.tipo]} a {scheda.email} non è partita. Puoi
+            reinviarla adesso; altrimenti il sistema riprova da solo ogni minuto.
+          </p>
+          <form action={reinviaEmail}>
+            <input type="hidden" name="idIscritto" value={scheda.id} />
+            <input type="hidden" name="idAbbonamento" value={ultimo.id} />
+            <button type="submit" className="pulsante pulsante-secondario">
+              Reinvia e-mail
+            </button>
+          </form>
+        </div>
+      ) : null}
       {avviso && AVVISI[avviso] ? <Avviso esito="avviso">{AVVISI[avviso]}</Avviso> : null}
       <div className="riga">
         <section className="card card-profilo">

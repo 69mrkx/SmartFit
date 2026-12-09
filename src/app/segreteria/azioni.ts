@@ -3,6 +3,7 @@
 // chiamano GestioneIscrittiFacade e traducono le eccezioni per il form.
 import { redirect } from "next/navigation";
 import { gestioneIscritti } from "@/logic/iscritti";
+import type { StatoInvio } from "@/logic/notifiche";
 import { type EsitoAzione, esitoDiErrore } from "@/app/_messaggi";
 import { sessioneRichiesta } from "@/app/_sessione";
 
@@ -51,6 +52,11 @@ function sottoscrizione(dati: FormData) {
   };
 }
 
+/** Segnala alla scheda che l'e-mail non è partita (flusso 6a). */
+function posta(stato: StatoInvio): string {
+  return stato === "INVIATA" ? "" : "&posta=fallita";
+}
+
 /** UC_GAC_1: registra l'iscritto con il primo abbonamento e, se c'è, il certificato. */
 export async function registraIscritto(_precedente: EsitoAzione, dati: FormData): Promise<EsitoAzione> {
   let destinazione: string;
@@ -62,7 +68,7 @@ export async function registraIscritto(_precedente: EsitoAzione, dati: FormData)
       certificato: conCertificato ? await certificato(dati) : undefined,
     });
     const avviso = esito.avvisoCertificato ? `&avviso=${esito.avvisoCertificato}` : "";
-    destinazione = `/segreteria/iscritti/${esito.idIscritto}?esito=registrato${avviso}`;
+    destinazione = `/segreteria/iscritti/${esito.idIscritto}?esito=registrato${avviso}${posta(esito.statoRiepilogo)}`;
   } catch (errore) {
     return esitoDiErrore(errore);
   }
@@ -83,17 +89,34 @@ export async function modificaDatiAnagrafici(_precedente: EsitoAzione, dati: For
 export async function aggiungiAbbonamento(_precedente: EsitoAzione, dati: FormData): Promise<EsitoAzione> {
   const id = testo(dati, "idIscritto");
   const rinnovo = dati.get("rinnovo") === "true";
+  let stato: StatoInvio;
   try {
     const utente = await addetto();
-    if (rinnovo) {
-      await gestioneIscritti.rinnovaAbbonamento(utente, id, sottoscrizione(dati));
-    } else {
-      await gestioneIscritti.sottoscriviAbbonamento(utente, id, sottoscrizione(dati));
-    }
+    const esito = rinnovo
+      ? await gestioneIscritti.rinnovaAbbonamento(utente, id, sottoscrizione(dati))
+      : await gestioneIscritti.sottoscriviAbbonamento(utente, id, sottoscrizione(dati));
+    stato = esito.statoEmail;
   } catch (errore) {
     return esitoDiErrore(errore);
   }
-  redirect(`/segreteria/iscritti/${id}?esito=${rinnovo ? "rinnovo" : "abbonamento"}`);
+  redirect(`/segreteria/iscritti/${id}?esito=${rinnovo ? "rinnovo" : "abbonamento"}${posta(stato)}`);
+}
+
+/**
+ * UC_GAC_1 flusso 6a: rispedisce subito l'e-mail dell'abbonamento che non è partita.
+ * Se nel frattempo l'ha già spedita l'attività periodica, la scheda lo mostra e basta.
+ */
+export async function reinviaEmail(dati: FormData): Promise<void> {
+  const id = testo(dati, "idIscritto");
+  let destinazione = `/segreteria/iscritti/${id}`;
+  try {
+    const stato = await gestioneIscritti.reinviaRiepilogo(await addetto(), testo(dati, "idAbbonamento"));
+    destinazione += stato === "INVIATA" ? "?esito=reinvio" : "?posta=fallita";
+  } catch (errore) {
+    const { codice } = esitoDiErrore(errore);
+    destinazione += codice === "GIA_INVIATA" ? "?esito=reinvio" : "";
+  }
+  redirect(destinazione);
 }
 
 export async function caricaCertificato(_precedente: EsitoAzione, dati: FormData): Promise<EsitoAzione> {

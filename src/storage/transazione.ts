@@ -14,6 +14,7 @@ export const TIMEOUT_TRANSAZIONE_MS = 5000;
  *
  * @param operazioni funzione che riceve la transazione e ne restituisce il risultato.
  * @param timeoutMs tempo massimo; se lo supera la transazione è annullata.
+ * @param codiceTimeout codice del TimeoutOperazioneError, per esempio TIMEOUT_REGISTRAZIONE.
  * @returns il valore restituito da `operazioni`.
  * @throws {TimeoutOperazioneError} se si supera il tempo massimo o non si riesce ad
  *   aprire la transazione in tempo.
@@ -21,12 +22,13 @@ export const TIMEOUT_TRANSAZIONE_MS = 5000;
 export async function eseguiInTransazione<T>(
   operazioni: (tx: Transazione) => Promise<T>,
   timeoutMs: number = TIMEOUT_TRANSAZIONE_MS,
+  codiceTimeout = "TIMEOUT_OPERAZIONE",
 ): Promise<T> {
   try {
     return await prisma().$transaction(operazioni, { timeout: timeoutMs, maxWait: timeoutMs });
   } catch (errore) {
     if (errore instanceof Prisma.PrismaClientKnownRequestError && errore.code === "P2028") {
-      throw new TimeoutOperazioneError("TIMEOUT_OPERAZIONE", errore.message);
+      throw new TimeoutOperazioneError(codiceTimeout, errore.message);
     }
     throw errore;
   }

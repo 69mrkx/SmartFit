@@ -63,9 +63,17 @@ export class NonTrovatoError extends SmartFitError {
   }
 }
 
-/** L'operazione creerebbe un duplicato o violerebbe una regola di unicità. */
+/**
+ * L'operazione creerebbe un duplicato o violerebbe una regola di unicità.
+ * `idEsistente` indica l'oggetto già presente, quando serve all'Interface (per
+ * esempio per proporre di aprire il profilo già registrato, UC_GAC_1 flusso 4a).
+ */
 export class ConflittoError extends SmartFitError {
-  constructor(codice: string, messaggio?: string) {
+  constructor(
+    codice: string,
+    messaggio?: string,
+    readonly idEsistente?: string,
+  ) {
     super(codice, messaggio);
   }
 }

@@ -19,3 +19,10 @@ generated/
 # Log
 npm-debug.log*
 *.log
+
+# graphify (grafo di conoscenza locale, non va versionato)
+graphify-out/
+.graphifyignore
+
+# Impostazioni personali di Claude Code
+.claude/settings.local.json

@@ -1,0 +1,74 @@
+/**
+ * Funzioni di supporto per le date (ODD, sezione 2: logic/comune). Le date senza ora
+ * (nascita, decorrenza, scadenze) sono oggetti Date alla mezzanotte UTC del giorno,
+ * come le restituisce PostgreSQL per le colonne di tipo date. Il giorno corrente è
+ * quello del calendario italiano, ricavato dall'istante dell'Orologio.
+ */
+
+const FUSO_ORARIO = "Europe/Rome";
+const MS_GIORNO = 24 * 60 * 60 * 1000;
+
+const formatoGiornoItalia = new Intl.DateTimeFormat("en-CA", {
+  timeZone: FUSO_ORARIO,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Costruisce la data senza ora di un giorno; il mese va da 1 a 12. */
+export function creaGiorno(anno: number, mese: number, giorno: number): Date {
+  return new Date(Date.UTC(anno, mese - 1, giorno));
+}
+
+/**
+ * Il giorno del calendario italiano in cui cade l'istante, come data senza ora.
+ * Per esempio 2027-01-11T23:30:00Z è già il 12/01/2027 in Italia.
+ */
+export function giornoDi(istante: Date): Date {
+  return new Date(`${formatoGiornoItalia.format(istante)}T00:00:00.000Z`);
+}
+
+/** Toglie l'ora da una data senza ora, per confronti sicuri tra giorni. */
+export function soloGiorno(data: Date): Date {
+  return creaGiorno(data.getUTCFullYear(), data.getUTCMonth() + 1, data.getUTCDate());
+}
+
+/**
+ * Aggiunge dei mesi a una data senza ora. Se il giorno non esiste nel mese di
+ * arrivo si usa l'ultimo giorno del mese: 31/01 più un mese dà 28/02 (o 29/02).
+ */
+export function aggiungiMesi(data: Date, mesi: number): Date {
+  const anno = data.getUTCFullYear();
+  const mese = data.getUTCMonth() + mesi;
+  const ultimoGiorno = new Date(Date.UTC(anno, mese + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(anno, mese, Math.min(data.getUTCDate(), ultimoGiorno)));
+}
+
+/** Confronta due giorni: negativo se a viene prima di b, zero se coincidono. */
+export function confrontaGiorni(a: Date, b: Date): number {
+  return Math.round((soloGiorno(a).getTime() - soloGiorno(b).getTime()) / MS_GIORNO);
+}
+
+/** Converte "aaaa-mm-gg" in una data senza ora; null se il giorno non esiste. */
+export function leggiGiornoIso(testo: string): Date | null {
+  const parti = /^(\d{4})-(\d{2})-(\d{2})$/.exec(testo);
+  if (!parti) {
+    return null;
+  }
+  const [anno, mese, giorno] = [Number(parti[1]), Number(parti[2]), Number(parti[3])];
+  const data = creaGiorno(anno, mese, giorno);
+  const esiste =
+    data.getUTCFullYear() === anno && data.getUTCMonth() === mese - 1 && data.getUTCDate() === giorno;
+  return esiste ? data : null;
+}
+
+/** Scrive una data senza ora come "aaaa-mm-gg". */
+export function scriviGiornoIso(data: Date): string {
+  return soloGiorno(data).toISOString().slice(0, 10);
+}
+
+/** Scrive una data senza ora come "gg/mm/aaaa", per l'interfaccia e le e-mail. */
+export function scriviGiornoItaliano(data: Date): string {
+  const [anno, mese, giorno] = scriviGiornoIso(data).split("-");
+  return `${giorno}/${mese}/${anno}`;
+}

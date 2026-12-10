@@ -28,6 +28,9 @@ const MESSAGGI: Record<string, string> = {
   PRENOTAZIONE_NON_TROVATA: "La prenotazione non esiste più.",
   PRENOTAZIONE_GIA_ANNULLATA: "La prenotazione è già stata disdetta.",
   ISCRIZIONE_NON_TROVATA: "Non sei più in lista d'attesa per questa sessione.",
+  ESERCIZIO_NON_TROVATO: "Un esercizio della scheda non è più nel catalogo: toglilo e scegline un altro.",
+  ESERCIZIO_GIA_PRESENTE: "Nel catalogo c'è già un esercizio con questo nome.",
+  SCHEDA_NON_TROVATA: "La scheda non esiste più.",
   NON_TITOLARE: "Questa operazione non è permessa su questo elemento.",
   TIMEOUT_PRENOTAZIONE:
     "Il sistema non ha risposto in tempo: controlla in «Le mie prenotazioni» se la richiesta è andata a buon fine, poi riprova.",

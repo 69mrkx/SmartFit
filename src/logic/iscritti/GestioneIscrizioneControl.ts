@@ -230,12 +230,18 @@ export class GestioneIscrizioneControl {
     return this.notifiche.reinviaPerRiferimento(idAbbonamento);
   }
 
-  async leggiProfiloIscritto(riferimento: RiferimentoIscritto): Promise<ProfiloIscritto | null> {
+  async leggiProfiloIscritto(riferimento: RiferimentoIscritto, tx?: Transazione): Promise<ProfiloIscritto | null> {
     const record =
       "id" in riferimento
-        ? await this.iscritti.leggi(riferimento.id)
-        : await this.iscritti.trovaPerCodiceFiscale(riferimento.codiceFiscale);
+        ? await this.iscritti.leggi(riferimento.id, tx)
+        : await this.iscritti.trovaPerCodiceFiscale(riferimento.codiceFiscale, tx);
     return record ? { id: record.id, nome: record.nome, cognome: record.cognome, email: record.email } : null;
+  }
+
+  /** Per GestionePrenotazioni: un abbonamento attivo oggi il cui piano comprende i corsi. */
+  async haAbbonamentoConCorsi(idIscritto: string, oggi: Date): Promise<boolean> {
+    const abbonamenti = await this.iscritti.leggiAbbonamentiConCorsi(idIscritto);
+    return abbonamenti.some((a) => new Abbonamento("", a.dataDecorrenza, a.dataScadenza, a.quotaSaldata).isAttivo(oggi));
   }
 
   /** Una lettura sola, per il varco (DG_CA_1); restituisce solo due booleani (DG_GAC_1). */

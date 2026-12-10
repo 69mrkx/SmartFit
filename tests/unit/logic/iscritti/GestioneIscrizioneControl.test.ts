@@ -54,6 +54,7 @@ function creaMock() {
     leggiCertificatoCifrato: vi.fn(),
     associaCredenziale: vi.fn(),
     leggiIdoneita: vi.fn(),
+    leggiAbbonamentiConCorsi: vi.fn(),
   };
   const autenticazione = {
     creaAccountIscritto: vi.fn().mockResolvedValue("Temporanea12"),
@@ -202,6 +203,17 @@ describe("altri servizi", () => {
       abbonamentoAttivo: true,
       certificatoValido: false,
     });
+  });
+
+  it("haAbbonamentoConCorsi vuole un abbonamento attivo oggi tra quelli che comprendono i corsi", async () => {
+    m.repo.leggiAbbonamentiConCorsi
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ dataDecorrenza: creaGiorno(2026, 1, 1), dataScadenza: creaGiorno(2026, 4, 1), quotaSaldata: true }])
+      .mockResolvedValueOnce([{ dataDecorrenza: creaGiorno(2027, 1, 1), dataScadenza: creaGiorno(2027, 4, 1), quotaSaldata: true }]);
+    expect(await m.control.haAbbonamentoConCorsi("i1", oggi)).toBe(false);
+    expect(await m.control.haAbbonamentoConCorsi("i1", oggi)).toBe(false);
+    expect(await m.control.haAbbonamentoConCorsi("i1", oggi)).toBe(true);
+    expect(m.repo.leggiAbbonamentiConCorsi).toHaveBeenCalledWith("i1");
   });
 
   it("leggiProfiloIscritto cerca per id o per codice fiscale", async () => {

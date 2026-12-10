@@ -8,6 +8,7 @@ export const TIPI_EMAIL = [
   "CONFERMA_PRENOTAZIONE",
   "CONFERMA_LISTA_ATTESA",
   "AVVISO_SUBENTRO",
+  "ANNULLAMENTO_SESSIONE",
 ] as const;
 export type TipoEmail = (typeof TIPI_EMAIL)[number];
 
@@ -60,5 +61,60 @@ export function componiEmailAbbonamento(tipo: "RIEPILOGO_SOTTOSCRIZIONE" | "CONF
   return {
     oggetto: tipo === "RIEPILOGO_SOTTOSCRIZIONE" ? "Benvenuto in SmartFit: riepilogo dell'iscrizione" : "SmartFit: rinnovo dell'abbonamento",
     corpo: righe.join("\n"),
+  };
+}
+
+/** Dati delle e-mail sulle sessioni di corso (UC_PC_1, RF_PC_3). */
+export interface DatiEmailSessione {
+  nome: string;
+  nomeCorso: string;
+  /** gg/mm/aaaa */
+  data: string;
+  oraInizio: string;
+  oraFine: string;
+  sala: string;
+  istruttore: string;
+  /** Solo per l'iscrizione in lista d'attesa. */
+  posizione?: number;
+}
+
+export function componiEmailSessione(
+  tipo: "CONFERMA_PRENOTAZIONE" | "CONFERMA_LISTA_ATTESA" | "AVVISO_SUBENTRO" | "ANNULLAMENTO_SESSIONE",
+  d: DatiEmailSessione,
+): EmailComposta {
+  const sessione = `${d.nomeCorso} di ${d.data}, dalle ${d.oraInizio} alle ${d.oraFine}, in ${d.sala} con ${d.istruttore}.`;
+  const testi = {
+    CONFERMA_PRENOTAZIONE: {
+      oggetto: `SmartFit: prenotazione confermata, ${d.nomeCorso} del ${d.data}`,
+      righe: ["la tua prenotazione è confermata.", "", `Corso: ${sessione}`, "", "Se non puoi venire, disdici dall'app: il posto andrà al primo in lista d'attesa."],
+    },
+    CONFERMA_LISTA_ATTESA: {
+      oggetto: `SmartFit: sei in lista d'attesa per ${d.nomeCorso} del ${d.data}`,
+      righe: [
+        `la sessione è al completo e ti abbiamo messo in lista d'attesa, in posizione ${d.posizione}.`,
+        "",
+        `Corso: ${sessione}`,
+        "",
+        "Se si libera un posto lo assegniamo a te in automatico e ti avvisiamo con un'e-mail.",
+      ],
+    },
+    AVVISO_SUBENTRO: {
+      oggetto: `SmartFit: si è liberato un posto, ${d.nomeCorso} del ${d.data}`,
+      righe: ["si è liberato un posto e ora la tua prenotazione è confermata.", "", `Corso: ${sessione}`, "", "Se non puoi più venire, disdici dall'app."],
+    },
+    ANNULLAMENTO_SESSIONE: {
+      oggetto: `SmartFit: annullata la sessione di ${d.nomeCorso} del ${d.data}`,
+      righe: [
+        "ci dispiace, la sessione a cui eri prenotato o in lista d'attesa è stata annullata.",
+        "",
+        `Corso: ${sessione}`,
+        "",
+        "Non devi fare nulla: la prenotazione o il posto in lista d'attesa sono stati cancellati. Nel calendario dell'app trovi le altre sessioni.",
+      ],
+    },
+  }[tipo];
+  return {
+    oggetto: testi.oggetto,
+    corpo: [`Ciao ${d.nome},`, "", ...testi.righe, "", "A presto,", "lo staff di SmartFit"].join("\n"),
   };
 }

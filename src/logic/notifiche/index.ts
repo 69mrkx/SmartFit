@@ -6,7 +6,14 @@ import { PostaSmtp } from "./ServizioPosta";
 
 export type { EmailDaInviare, NotificheFacade, StatoEmail, StatoInvio } from "./NotificheFacade";
 export { INTERVALLO_RIPROVA_MS } from "./NotificheFacade";
-export { componiEmailAbbonamento, TIPI_EMAIL, type DatiEmailAbbonamento, type TipoEmail } from "./ModelliEmail";
+export {
+  componiEmailAbbonamento,
+  componiEmailSessione,
+  TIPI_EMAIL,
+  type DatiEmailAbbonamento,
+  type DatiEmailSessione,
+  type TipoEmail,
+} from "./ModelliEmail";
 // Orologio di sistema e non quello fissabile dei test: date di invio e attese si
 // confrontano con dataCreazione, che scrive PostgreSQL con l'ora vera.
 export const notifiche = new NotificheFacade(notificheRepository, PostaSmtp.daAmbiente());

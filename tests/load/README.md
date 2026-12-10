@@ -28,3 +28,8 @@ Da `src/`:
 
 Prima di ripetere prenotazioni.js va rilanciato `npm run carico:prepara`, che svuota la
 sessione e crea token nuovi.
+
+Finite le prove, prima dei test di integrazione e di sistema va rilanciato
+`npm run db:seed`: quei test si aspettano solo i dati di prova del Test Case
+Specification, e con gli iscritti delle prove di carico ancora nella base dati
+falliscono (Test Incident Report, TI_3).

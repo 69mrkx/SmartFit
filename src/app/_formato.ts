@@ -31,3 +31,29 @@ const formatoDataOra = new Intl.DateTimeFormat("it-IT", {
 export function dataOra(istante: Date): string {
   return formatoDataOra.format(istante);
 }
+
+const formatoGiornoEsteso = new Intl.DateTimeFormat("it-IT", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/** Un giorno senza ora come "Martedì 12 gennaio 2027". */
+export function giornoEsteso(giorno: Date): string {
+  const testo = formatoGiornoEsteso.format(giorno);
+  return testo.charAt(0).toUpperCase() + testo.slice(1);
+}
+
+/** Un giorno senza ora come "Martedì 12 gennaio", per i titoli dei giorni. */
+export function giornoSenzaAnno(giorno: Date): string {
+  return giornoEsteso(giorno).replace(/ \d{4}$/, "");
+}
+
+const formatoGiornoCorto = new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", weekday: "short" });
+
+/** Le tre lettere del giorno della settimana, come "MAR". */
+export function siglaGiorno(giorno: Date): string {
+  return formatoGiornoCorto.format(giorno).slice(0, 3).toUpperCase();
+}

@@ -192,6 +192,16 @@ export class IscrittiRepository {
     }
   }
 
+  /** Abbonamenti dell'iscritto il cui piano comprende i corsi (UC_PC_1, entry condition). */
+  async leggiAbbonamentiConCorsi(
+    idIscritto: string,
+  ): Promise<Pick<RecordAbbonamento, "dataDecorrenza" | "dataScadenza" | "quotaSaldata">[]> {
+    return prisma().abbonamento.findMany({
+      where: { idIscritto, piano: { includeCorsi: true } },
+      select: { dataDecorrenza: true, dataScadenza: true, quotaSaldata: true },
+    });
+  }
+
   /** Una sola query sull'indice della credenziale (SDD 3.6, DG_CA_1). */
   async leggiIdoneita(codice: string): Promise<RecordIdoneita | null> {
     const credenziale = await prisma().credenziale.findUnique({

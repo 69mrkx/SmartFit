@@ -101,3 +101,22 @@ export function inizioGiornoItaliano(giorno: Date): Date {
   // Nei giorni del cambio d'ora lo scostamento a mezzanotte può differire: si ricontrolla.
   return new Date(mezzanotteUtc - scostamentoItalia(new Date(prova)));
 }
+
+/**
+ * L'istante di un orario italiano "HH:mm" in un giorno (data senza ora), per esempio
+ * l'inizio di una sessione di corso: il 12/01/2027 alle 18:00 è 17:00 UTC.
+ */
+export function istanteItaliano(giorno: Date, orario: string): Date {
+  const [ore, minuti] = orario.split(":").map(Number);
+  const g = soloGiorno(giorno);
+  const comeUtc = Date.UTC(g.getUTCFullYear(), g.getUTCMonth(), g.getUTCDate(), ore, minuti);
+  const prova = comeUtc - scostamentoItalia(new Date(comeUtc));
+  return new Date(comeUtc - scostamentoItalia(new Date(prova)));
+}
+
+/** Il lunedì della settimana in cui cade il giorno (data senza ora). */
+export function lunediDi(giorno: Date): Date {
+  const g = soloGiorno(giorno);
+  const daLunedi = (g.getUTCDay() + 6) % 7;
+  return new Date(g.getTime() - daLunedi * 24 * 60 * 60 * 1000);
+}

@@ -719,3 +719,314 @@ h3 {
   gap: 16px;
   justify-content: space-between;
 }
+
+/* Web app dell'iscritto (mock-up MU_3): una colonna larga quanto lo smartphone */
+.app {
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  max-width: 480px;
+  min-height: 100vh;
+}
+
+.app-contenuto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 20px 96px;
+}
+
+.app-titolo {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.app-indietro {
+  display: flex;
+}
+
+.app-settimana {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+
+.app-freccia {
+  display: flex;
+  flex-shrink: 0;
+  padding: 4px;
+}
+
+.app-freccia-indietro {
+  transform: rotate(180deg);
+}
+
+.app-giorni {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.app-giorno {
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 6px 0;
+}
+
+.app-giorno-numero {
+  color: var(--text-main);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.app-giorno-scelto,
+.app-giorno-scelto .app-giorno-numero {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--text-on-primary);
+}
+
+.app-sessioni {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-sessione {
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  box-shadow: var(--ombra-card);
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.app-sessione-passata {
+  opacity: 0.6;
+}
+
+.app-orario {
+  align-items: center;
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  padding-right: 14px;
+  width: 64px;
+}
+
+.app-ora {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.app-sessione-testo,
+.app-voce-testo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.app-stato {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-coda {
+  color: var(--status-med-text);
+  font-size: 12px;
+}
+
+.app-card {
+  gap: 12px;
+  padding: 20px;
+}
+
+.app-dato {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.app-posti {
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+}
+
+.app-posti-testo {
+  display: flex;
+  justify-content: space-between;
+}
+
+.app-barra-posti {
+  background: var(--bg-subtle);
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.app-barra-posti span {
+  background: var(--brand-primary);
+  display: block;
+  height: 100%;
+}
+
+.app-divisore {
+  border: 0;
+  border-top: 1px solid var(--border-light);
+  margin: 4px 0;
+  width: 100%;
+}
+
+.app-azioni,
+.app-conferma {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app-azioni-riga {
+  display: flex;
+  gap: 10px;
+}
+
+.app-azioni-riga > * {
+  flex: 1;
+}
+
+.app-voce-prenotazione {
+  gap: 14px;
+}
+
+.app-barra {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-light);
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  left: 50%;
+  max-width: 480px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  position: fixed;
+  transform: translateX(-50%);
+  width: 100%;
+}
+
+.app-barra form {
+  display: flex;
+}
+
+.app-voce {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  font-size: 12px;
+  gap: 2px;
+  padding: 4px 12px;
+}
+
+.app-voce-attiva {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+/* Portale del Personal Trainer: calendario della settimana */
+.calendario-settimana {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendario-giorno {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.calendario-giorno-titolo {
+  border-bottom: 2px solid var(--border-light);
+  padding-bottom: 6px;
+}
+
+.calendario-oggi {
+  border-color: var(--brand-primary);
+}
+
+.calendario-sessione {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+}
+
+.calendario-sessione-mia {
+  border-left: 4px solid var(--brand-primary);
+}
+
+.navigazione-settimana {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+/* Smartphone: l'iscritto entra dalla web app (RNF_U_1) */
+@media (max-width: 760px) {
+  .login {
+    flex-direction: column;
+  }
+
+  .login-pannello {
+    gap: 8px;
+    padding: 24px;
+    width: 100%;
+  }
+
+  .login-slogan {
+    font-size: 22px;
+    line-height: 30px;
+    margin-top: 12px;
+  }
+
+  .login-accesso {
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .card-login {
+    padding: 24px;
+    width: 100%;
+  }
+}

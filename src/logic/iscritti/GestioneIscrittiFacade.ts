@@ -180,8 +180,13 @@ export class GestioneIscrittiFacade {
   }
 
   /** Per GestionePrenotazioni e GestioneSchede: solo nome, cognome ed e-mail. */
-  async leggiProfiloIscritto(riferimento: RiferimentoIscritto): Promise<ProfiloIscritto | null> {
-    return this.control.leggiProfiloIscritto(riferimento);
+  async leggiProfiloIscritto(riferimento: RiferimentoIscritto, tx?: Transazione): Promise<ProfiloIscritto | null> {
+    return this.control.leggiProfiloIscritto(riferimento, tx);
+  }
+
+  /** Per GestionePrenotazioni: l'iscritto ha oggi un abbonamento attivo che comprende i corsi. */
+  async haAccessoCorsi(idIscritto: string): Promise<boolean> {
+    return this.control.haAbbonamentoConCorsi(idIscritto, this.oggi());
   }
 
   /** Per ControlloAccessi: esito di idoneità della credenziale letta al varco. */

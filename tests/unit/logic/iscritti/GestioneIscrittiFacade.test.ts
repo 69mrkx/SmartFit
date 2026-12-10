@@ -51,6 +51,7 @@ function creaFacade() {
     reinviaRiepilogo: vi.fn().mockResolvedValue("INVIATA"),
     leggiProfiloIscritto: vi.fn(),
     verificaIdoneita: vi.fn(),
+    haAbbonamentoConCorsi: vi.fn(),
   };
   const transazione = vi.fn(async (op: (tx: Transazione) => Promise<unknown>) => op(tx));
   const facade = new GestioneIscrittiFacade(
@@ -139,6 +140,8 @@ describe("GestioneIscrittiFacade", () => {
     await f.facade.verificaIdoneita(" tes-0001 ");
     expect(f.control.verificaIdoneita).toHaveBeenCalledWith("TES-0001", oggi);
     await f.facade.leggiProfiloIscritto({ id: "i1" });
-    expect(f.control.leggiProfiloIscritto).toHaveBeenCalledWith({ id: "i1" });
+    expect(f.control.leggiProfiloIscritto).toHaveBeenCalledWith({ id: "i1" }, undefined);
+    await f.facade.haAccessoCorsi("i1");
+    expect(f.control.haAbbonamentoConCorsi).toHaveBeenCalledWith("i1", oggi);
   });
 });

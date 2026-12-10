@@ -17,7 +17,11 @@ export type NomeIcona =
   | "file"
   | "card"
   | "bell-avviso"
-  | "ticket";
+  | "ticket"
+  | "calendar"
+  | "clock"
+  | "user"
+  | "sala";
 
 export function Icona({ nome, dimensione }: { nome: NomeIcona; dimensione: number }) {
   return <Image src={`/icone/${nome}.svg`} alt="" width={dimensione} height={dimensione} aria-hidden />;

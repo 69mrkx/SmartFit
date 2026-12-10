@@ -10,6 +10,7 @@ import { config } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import argon2 from "argon2";
 import { PrismaClient } from "../generated/prisma/client";
+import { hashChiaveDispositivo } from "../logic/accessi/ChiaveDispositivo";
 import { CifraturaCertificati } from "../logic/iscritti/CifraturaCertificati";
 import {
   ADDETTO,
@@ -75,7 +76,7 @@ async function main(): Promise<void> {
   });
   const cifratura = CifraturaCertificati.daAmbiente();
   const hashPassword = await argon2.hash(variabile("SEED_PASSWORD"));
-  const hashChiaveVarco = await argon2.hash(variabile("SEED_CHIAVE_VARCO"));
+  const hashChiaveVarco = hashChiaveDispositivo(variabile("SEED_CHIAVE_VARCO"));
   const medico = cifratura.cifra(new TextEncoder().encode("Dott. Luca Ferri"));
 
   try {

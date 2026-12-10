@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
     // Il certificato medico arriva con la server action: fino a 5 MB più il resto del form.
     serverActions: { bodySizeLimit: "6mb" },
   },
+  // Il service worker della PWA non va mai preso dalla cache del browser, altrimenti
+  // una nuova versione arriverebbe sui telefoni solo dopo giorni.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -65,7 +65,7 @@ describe("dati di prova della TCS", () => {
   it("il dispositivo VARCO-SIM-01 è registrato e attivo", async () => {
     const dispositivo = await prisma().dispositivoVarco.findUnique({ where: { id: "VARCO-SIM-01" } });
     expect(dispositivo?.attivo).toBe(true);
-    expect(dispositivo?.hashChiave).toMatch(/^\$argon2/);
+    expect(dispositivo?.hashChiave).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
   it("il DBMS rifiuta un esercizio della scheda con serie a zero (DG_SA_2)", async () => {

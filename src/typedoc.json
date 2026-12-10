@@ -1,0 +1,19 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "SmartFit, Application Logic",
+  "entryPoints": [
+    "logic/comune/index.ts",
+    "logic/iscritti/index.ts",
+    "logic/prenotazioni/index.ts",
+    "logic/schede/index.ts",
+    "logic/accessi/index.ts",
+    "logic/autenticazione/index.ts",
+    "logic/notifiche/index.ts"
+  ],
+  "tsconfig": "tsconfig.json",
+  "out": "docs-api",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "readme": "none",
+  "validation": { "notExported": false }
+}

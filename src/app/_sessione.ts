@@ -10,8 +10,8 @@ export const COOKIE_SESSIONE = "smartfit_sessione";
 /** Pagina iniziale di ogni ruolo. */
 export const HOME_RUOLO: Record<Ruolo, string> = {
   SEGRETERIA: "/segreteria",
-  PERSONAL_TRAINER: "/",
-  ISCRITTO: "/",
+  PERSONAL_TRAINER: "/trainer",
+  ISCRITTO: "/app/corsi",
 };
 
 export async function tokenSessione(): Promise<string | undefined> {

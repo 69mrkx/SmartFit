@@ -18,6 +18,19 @@ const MESSAGGI: Record<string, string> = {
   GIA_INVIATA: "L'e-mail di riepilogo è già stata inviata.",
   TIMEOUT_REGISTRAZIONE: "Il sistema non ha risposto in tempo e non ha registrato nulla: riprova.",
   TIMEOUT_OPERAZIONE: "Il sistema non ha risposto in tempo: riprova.",
+  SESSIONE_NON_TROVATA: "La sessione non esiste più.",
+  SESSIONE_INIZIATA: "La sessione è già iniziata: non si può più prenotare né disdire.",
+  SESSIONE_NON_COMPLETA: "Ci sono ancora posti liberi: puoi prenotare direttamente.",
+  GIA_PRENOTATO: "Hai già prenotato questa sessione.",
+  GIA_IN_LISTA: "Sei già in lista d'attesa per questa sessione.",
+  SOVRAPPOSIZIONE_ORARIO: "Hai già una prenotazione in un'altra sessione alla stessa ora.",
+  ABBONAMENTO_SENZA_CORSI: "Il tuo abbonamento non comprende i corsi o non è attivo: rivolgiti alla segreteria.",
+  PRENOTAZIONE_NON_TROVATA: "La prenotazione non esiste più.",
+  PRENOTAZIONE_GIA_ANNULLATA: "La prenotazione è già stata disdetta.",
+  ISCRIZIONE_NON_TROVATA: "Non sei più in lista d'attesa per questa sessione.",
+  NON_TITOLARE: "Questa operazione non è permessa su questo elemento.",
+  TIMEOUT_PRENOTAZIONE:
+    "Il sistema non ha risposto in tempo: controlla in «Le mie prenotazioni» se la richiesta è andata a buon fine, poi riprova.",
 };
 
 /** Esito di una server action: i campi sbagliati hanno il formato atteso (RNF_U_2). */

@@ -29,6 +29,7 @@ const NOME_EMAIL: Record<TipoEmail, string> = {
   CONFERMA_PRENOTAZIONE: "di conferma",
   CONFERMA_LISTA_ATTESA: "di conferma",
   AVVISO_SUBENTRO: "di avviso",
+  ANNULLAMENTO_SESSIONE: "di avviso",
 };
 
 const AVVISI: Record<string, string> = {

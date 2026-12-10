@@ -298,6 +298,8 @@ model SchedaAllenamento {
   id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   idIscritto        String   @db.Uuid
   idPersonalTrainer String   @db.Uuid
+  /// Titolo facoltativo mostrato nel mock-up MU_4, per esempio "Adattamento anatomico".
+  titolo            String   @default("") @db.VarChar(100)
   dataInizio        DateTime @db.Date
   dataFine          DateTime @db.Date
   note              String   @default("")

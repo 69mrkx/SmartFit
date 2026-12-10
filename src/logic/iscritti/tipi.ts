@@ -79,6 +79,14 @@ export interface ProfiloIscritto {
   email: string;
 }
 
+/** Iscritto trovato dalla ricerca per nome di GestioneSchede: niente contatti né dati sanitari. */
+export interface IscrittoTrovato {
+  id: string;
+  nome: string;
+  cognome: string;
+  codiceFiscale: string;
+}
+
 /** Esito per ControlloAccessi: due booleani, mai date o medico (DG_GAC_1). */
 export interface EsitoIdoneita {
   trovato: boolean;

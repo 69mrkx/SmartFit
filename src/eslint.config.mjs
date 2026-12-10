@@ -111,6 +111,7 @@ const config = [
       "**/playwright-report/**",
       "**/test-results/**",
       "generated/**",
+      "docs-api/**",
       "**/next-env.d.ts",
     ],
   },

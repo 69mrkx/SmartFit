@@ -17,11 +17,14 @@
     "test:integration": "vitest run --config ../tests/vitest.config.mts --project integration",
     "test:coverage": "vitest run --config ../tests/vitest.config.mts --coverage",
     "test:e2e": "playwright test --config ../tests/playwright.config.ts",
+    "docs": "typedoc",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
+    "carico:prepara": "tsx prisma/carico.ts",
+    "carico:verifica": "tsx prisma/carico.ts --verifica",
     "postinstall": "node scripts/collega-tests.mjs && prisma generate"
   },
   "dependencies": {
@@ -49,6 +52,7 @@
     "prisma": "7.10.1",
     "smtp-server": "3.21.9",
     "tsx": "4.23.15",
+    "typedoc": "0.28.20",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },

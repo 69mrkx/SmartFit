@@ -10,3 +10,6 @@ blob-report/
 
 # E-mail ricevute dal server SMTP di prova (src/scripts/server-posta.mjs)
 posta-ricevuta/
+
+# Dati delle prove di carico, con token di login e chiave del varco (src/prisma/carico.ts)
+load/dati-carico.json

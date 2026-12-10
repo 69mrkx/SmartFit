@@ -2,8 +2,8 @@
 // InterfacciaVarco, su PostgreSQL con i dati di prova (TCS 2 e 3.4). Prova anche
 // DG_CA_4 come promesso nell'ODD (3.2): lo stesso caso con l'adapter del simulatore e
 // con quello di ProduttoreA dà lo stesso esito, senza toccare ControlloAccessi.
-import argon2 from "argon2";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { hashChiaveDispositivo } from "@/logic/accessi/ChiaveDispositivo";
 import { prisma } from "@/storage/client";
 
 // L'Orologio si fissa prima di caricare i sottosistemi: "oggi" è l'11/01/2027 (TCS 2).
@@ -49,8 +49,8 @@ const transiti = () =>
 beforeAll(async () => {
   await prisma().dispositivoVarco.upsert({
     where: { id: PRODUTTORE_A },
-    create: { id: PRODUTTORE_A, varco: "Ingresso principale", tipo: "LETTORE", modello: "PRODUTTORE_A", hashChiave: await argon2.hash(CHIAVE_A) },
-    update: { attivo: true, hashChiave: await argon2.hash(CHIAVE_A) },
+    create: { id: PRODUTTORE_A, varco: "Ingresso principale", tipo: "LETTORE", modello: "PRODUTTORE_A", hashChiave: hashChiaveDispositivo(CHIAVE_A) },
+    update: { attivo: true, hashChiave: hashChiaveDispositivo(CHIAVE_A) },
   });
 });
 

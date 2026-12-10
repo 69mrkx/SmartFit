@@ -1,7 +1,7 @@
-import argon2 from "argon2";
 import { NonAutorizzatoError, NonTrovatoError, type Orologio } from "@/logic/comune";
 import type { EsitoIdoneita, GestioneIscrittiFacade } from "@/logic/iscritti";
 import type { AccessiRepository } from "@/storage/AccessiRepository";
+import { verificaChiaveDispositivo } from "./ChiaveDispositivo";
 import { CAUSALI_TRANSITO, MESSAGGI_VARCO } from "./messaggi";
 import type { ComandoVarco, DispositivoAutenticato, RispostaVarco } from "./tipi";
 
@@ -38,7 +38,7 @@ export class ValidazioneAccessoControl {
     private readonly iscritti: Pick<GestioneIscrittiFacade, "verificaIdoneita">,
     private readonly orologio: Orologio,
     private readonly annota: AnnotaLog = annotaSuConsole,
-    private readonly verificaHash: VerificaHash = (hash, chiave) => argon2.verify(hash, chiave),
+    private readonly verificaHash: VerificaHash = verificaChiaveDispositivo,
   ) {}
 
   /**

@@ -8,6 +8,9 @@ build/
 next-env.d.ts
 *.tsbuildinfo
 
+# Documentazione HTML generata da TypeDoc (npm run docs)
+docs-api/
+
 # Client di Prisma generato (si rigenera con npm install o npm run db:generate)
 generated/
 

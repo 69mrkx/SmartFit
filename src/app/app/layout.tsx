@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { sessioneRichiesta } from "@/app/_sessione";
 import { BarraApp } from "./BarraApp";
+import { RegistraServiceWorker } from "./RegistraServiceWorker";
 
 export const metadata: Metadata = {
   title: "SmartFit",
@@ -18,6 +19,7 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
     <div className="app">
       <main className="app-contenuto">{children}</main>
       <BarraApp />
+      <RegistraServiceWorker />
     </div>
   );
 }

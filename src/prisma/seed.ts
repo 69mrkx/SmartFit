@@ -15,6 +15,7 @@ import {
   ADDETTO,
   DISPOSITIVO_SIMULATORE,
   ESERCIZI,
+  SCHEDA_DI_PROVA,
   ISCRITTI,
   ISCRITTI_RIEMPITIVI,
   type IscrittoDiProva,
@@ -208,6 +209,27 @@ async function main(): Promise<void> {
           });
         }
 
+        // Scheda di allenamento di prova (RF_SA_3).
+        const marco = await tx.utenteIscritto.findUniqueOrThrow({ where: { codiceFiscale: SCHEDA_DI_PROVA.codiceFiscale } });
+        const catalogo = await tx.esercizio.findMany({ select: { id: true, nome: true } });
+        await tx.schedaAllenamento.create({
+          data: {
+            idIscritto: marco.id,
+            idPersonalTrainer: trainer.id,
+            titolo: SCHEDA_DI_PROVA.titolo,
+            dataInizio: data(SCHEDA_DI_PROVA.dataInizio),
+            dataFine: data(SCHEDA_DI_PROVA.dataFine),
+            note: SCHEDA_DI_PROVA.note,
+            righe: {
+              create: SCHEDA_DI_PROVA.righe.map(({ esercizio, ...parametri }, n) => ({
+                ...parametri,
+                ordine: n + 1,
+                idEsercizio: catalogo.find((e) => e.nome === esercizio)!.id,
+              })),
+            },
+          },
+        });
+
         // Simulatore varco (TCS 3.4).
         await tx.dispositivoVarco.create({
           data: { ...DISPOSITIVO_SIMULATORE, hashChiave: hashChiaveVarco, attivo: true },
@@ -223,7 +245,7 @@ async function main(): Promise<void> {
     ]);
     console.log(
       `Dati di prova caricati: ${iscritti} iscritti, ${account} account, ${prenotazioni} prenotazioni, ` +
-        `${SESSIONI.length} sessioni, ${ESERCIZI.length} esercizi.`,
+        `${SESSIONI.length} sessioni, ${ESERCIZI.length} esercizi, 1 scheda.`,
     );
   } finally {
     await prisma.$disconnect();

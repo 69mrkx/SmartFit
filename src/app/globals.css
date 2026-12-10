@@ -256,7 +256,8 @@ h3 {
 }
 
 .campo input,
-.campo select {
+.campo select,
+.campo textarea {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 8px;
@@ -267,7 +268,8 @@ h3 {
 }
 
 .campo input:focus,
-.campo select:focus {
+.campo select:focus,
+.campo textarea:focus {
   border-color: var(--border-accent);
   outline: 2px solid var(--bg-accent-light);
 }
@@ -279,6 +281,7 @@ h3 {
 
 .campo-errore input,
 .campo-errore select,
+.campo-errore textarea,
 .campo-errore .caricamento {
   border-color: var(--status-high-text);
   background: var(--status-high-bg);
@@ -936,6 +939,19 @@ h3 {
   width: 100%;
 }
 
+/* Su uno schermo più largo del telefono la barra diventa una pillola sospesa, con i
+   bordi arrotondati, invece di una striscia tagliata ai lati della colonna. */
+@media (min-width: 520px) {
+  .app-barra {
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    bottom: 16px;
+    box-shadow: var(--ombra-card);
+    max-width: 456px;
+    padding: 8px;
+  }
+}
+
 .app-barra form {
   display: flex;
 }
@@ -951,7 +967,7 @@ h3 {
   font: inherit;
   font-size: 12px;
   gap: 2px;
-  padding: 4px 12px;
+  padding: 4px 8px;
 }
 
 .app-voce-attiva {
@@ -1000,6 +1016,173 @@ h3 {
   align-items: center;
   display: flex;
   gap: 12px;
+}
+
+/* Portale del Personal Trainer: menu e schede di allenamento (NP_3, MU_4) */
+.menu-trainer {
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  gap: 8px;
+}
+
+.menu-trainer a {
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  display: flex;
+  gap: 8px;
+  color: var(--text-muted);
+  font-weight: 500;
+  padding: 8px 12px;
+}
+
+.menu-trainer a[aria-current="page"] {
+  border-bottom-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.campo-iscritto {
+  position: relative;
+}
+
+.suggerimenti {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  box-shadow: var(--ombra-card);
+  left: 0;
+  list-style: none;
+  margin: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+  position: absolute;
+  right: 0;
+  top: 70px;
+  z-index: 10;
+}
+
+.suggerimenti li {
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+}
+
+.suggerimenti li:hover,
+.suggerimenti .suggerimento-attivo {
+  background: var(--bg-subtle);
+}
+
+.suggerimenti .suggerimento-vuoto {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.tabella-scheda td {
+  vertical-align: top;
+}
+
+.tabella-scheda th:first-child {
+  width: 32%;
+}
+
+.tabella-scheda .campo input {
+  padding: 6px 8px;
+  width: 76px;
+}
+
+.tabella-scheda td.nome-esercizio {
+  padding-top: 20px;
+}
+
+.rimuovi {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 8px;
+}
+
+.aggiungi-esercizio {
+  align-items: flex-end;
+  display: flex;
+  gap: 12px;
+}
+
+.aggiungi-esercizio .campo {
+  width: 320px;
+}
+
+.app-esercizio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-parametri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.app-voce-scheda {
+  align-items: center;
+  color: inherit;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.app-scheda-spenta {
+  opacity: 0.75;
+}
+
+.app-esercizio {
+  gap: 12px;
+}
+
+.app-esercizio-testa {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.app-numero {
+  align-items: center;
+  background: var(--bg-accent-light);
+  border-radius: 50%;
+  color: var(--brand-primary);
+  display: flex;
+  flex-shrink: 0;
+  font-weight: 600;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.app-parametri-griglia {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+}
+
+.app-parametri-griglia > div {
+  background: var(--bg-subtle);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.app-parametri-griglia dt {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.app-parametri-griglia dd {
+  font-weight: 600;
+  margin: 0;
 }
 
 /* Smartphone: l'iscritto entra dalla web app (RNF_U_1) */

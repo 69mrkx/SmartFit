@@ -24,6 +24,7 @@ import type {
   EsitoIdoneita,
   EsitoIscrizione,
   FileCertificato,
+  IscrittoTrovato,
   PianoAbbonamentoDati,
   ProfiloIscritto,
   RiferimentoIscritto,
@@ -182,6 +183,14 @@ export class GestioneIscrittiFacade {
   /** Per GestionePrenotazioni e GestioneSchede: solo nome, cognome ed e-mail. */
   async leggiProfiloIscritto(riferimento: RiferimentoIscritto, tx?: Transazione): Promise<ProfiloIscritto | null> {
     return this.control.leggiProfiloIscritto(riferimento, tx);
+  }
+
+  /**
+   * Per GestioneSchede: iscritti il cui nome, cognome o codice fiscale contiene le parole
+   * scritte dal trainer. Il ruolo lo controlla la facade che chiama.
+   */
+  async cercaIscrittiPerNome(testo: string): Promise<IscrittoTrovato[]> {
+    return this.control.cercaPerNome(testo);
   }
 
   /** Per GestionePrenotazioni: l'iscritto ha oggi un abbonamento attivo che comprende i corsi. */

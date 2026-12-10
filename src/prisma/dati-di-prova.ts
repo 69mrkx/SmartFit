@@ -64,6 +64,24 @@ export const ESERCIZI = [
   },
 ] as const;
 
+/**
+ * Scheda di Marco Verdi, attiva nella settimana dei test, per provare la consultazione
+ * dalla web app (RF_SA_3). Giulia invece non ha schede, come chiede la precondizione
+ * della TCS 3.3.
+ */
+export const SCHEDA_DI_PROVA = {
+  codiceFiscale: "VRDMRC92B14F839H",
+  titolo: "Adattamento anatomico",
+  dataInizio: "2026-12-01",
+  dataFine: "2027-02-28",
+  note: "3 allenamenti a settimana",
+  righe: [
+    { esercizio: "Squat con bilanciere", serie: 3, ripetizioni: 12, caricoKg: 40, recuperoSecondi: 90 },
+    { esercizio: "Panca piana con bilanciere", serie: 3, ripetizioni: 12, caricoKg: 35, recuperoSecondi: 90 },
+    { esercizio: "Lento avanti con manubri", serie: 3, ripetizioni: 10, caricoKg: 12.5, recuperoSecondi: 60 },
+  ],
+} as const;
+
 /** Iscritto dei dati di prova, con la sua situazione al varco (TCS 3.4). */
 export interface IscrittoDiProva {
   nome: string;

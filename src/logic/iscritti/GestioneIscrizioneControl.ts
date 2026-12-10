@@ -20,6 +20,7 @@ import type {
   EsitoIdoneita,
   EsitoIscrizione,
   FileCertificato,
+  IscrittoTrovato,
   PianoAbbonamentoDati,
   ProfiloIscritto,
   RiferimentoIscritto,
@@ -228,6 +229,10 @@ export class GestioneIscrizioneControl {
    */
   async reinviaRiepilogo(idAbbonamento: string): Promise<StatoInvio> {
     return this.notifiche.reinviaPerRiferimento(idAbbonamento);
+  }
+
+  cercaPerNome(testo: string): Promise<IscrittoTrovato[]> {
+    return this.iscritti.cercaPerNome(testo);
   }
 
   async leggiProfiloIscritto(riferimento: RiferimentoIscritto, tx?: Transazione): Promise<ProfiloIscritto | null> {

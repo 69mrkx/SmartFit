@@ -124,6 +124,28 @@ export class IscrittiRepository {
     });
   }
 
+  /**
+   * Ricerca per il Personal Trainer: ogni parola del testo deve comparire nel nome, nel
+   * cognome o all'inizio del codice fiscale ("giu bia" trova Giulia Bianchi).
+   */
+  async cercaPerNome(testo: string, limite = 8): Promise<{ id: string; nome: string; cognome: string; codiceFiscale: string }[]> {
+    const parole = testo.split(/\s+/).filter(Boolean).slice(0, 4);
+    return prisma().utenteIscritto.findMany({
+      where: {
+        AND: parole.map((p) => ({
+          OR: [
+            { nome: { contains: p, mode: "insensitive" as const } },
+            { cognome: { contains: p, mode: "insensitive" as const } },
+            { codiceFiscale: { startsWith: p.toUpperCase() } },
+          ],
+        })),
+      },
+      select: { id: true, nome: true, cognome: true, codiceFiscale: true },
+      orderBy: [{ cognome: "asc" }, { nome: "asc" }],
+      take: limite,
+    });
+  }
+
   async crea(dati: NuovoIscritto, db: Transazione): Promise<RecordIscritto> {
     try {
       return await db.utenteIscritto.create({ data: dati });

@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.4 |
+| Versione Documento | 0.5 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -18,6 +18,7 @@ Software Engineering Project Specification
 | 09/12/2026 | 0.2 | Revisione: messaggi e causali del varco allineati a RAD e ODD, procedura di TC_CA_2, riferimenti ai design goal e all'ODD corretti, contratti OCL riportati nel documento. | Team SmartFit |
 | 10/12/2026 | 0.3 | Flusso di eventi di 3.3 allineato al RAD (MU_4) e al sistema: pulsante «Salva e assegna» e titolo facoltativo della scheda. | Team SmartFit |
 | 15/12/2026 | 0.4 | Aggiunta la sezione 5 con i casi di test di RNF_S_2 (backup e ripristino), RNF_A_1 (disponibilità) e RNF_U_1 (usability test con utenti al primo utilizzo). | Team SmartFit |
+| 15/12/2026 | 0.5 | Aggiunto TC_BK_4 (backup e WAL archiviati non leggibili senza la chiave) e i test di unità della cifratura dei backup. | Team SmartFit |
 
 ## Membri del team
 
@@ -367,17 +368,18 @@ Nelle prime versioni del documento RNF_U_1, RNF_A_1 e RNF_S_2 non avevano casi d
 
 Requisiti: RNF_S_2, DG_GAC_2. File: tests/backup/ripristino.test.ts, che prova lo script src/scripts/backup.mjs; si lancia da src/ con npm run test:backup.
 
-Lo script di backup è quello che in esercizio il pianificatore del Database Server lancia ogni settimana (SDD 3.4). A ogni esecuzione decide da solo cosa fare: un backup completo con pg_basebackup se non ce n'è uno degli ultimi 28 giorni, altrimenti un backup incrementale che parte dall'ultimo backup della catena, e nessun backup se l'ultimo ha meno di 6 giorni. Dopo il backup elimina le catene più vecchie di tre mesi, tenendo sempre l'ultima.
+Lo script di backup è quello che in esercizio il pianificatore del Database Server lancia ogni settimana (SDD 3.4). A ogni esecuzione decide da solo cosa fare: un backup completo con pg_basebackup se non ce n'è uno degli ultimi 28 giorni, altrimenti un backup incrementale che parte dall'ultimo backup della catena, e nessun backup se l'ultimo ha meno di 6 giorni. Dopo il backup elimina le catene più vecchie di tre mesi, tenendo sempre l'ultima. Ogni backup viene salvato come un unico archivio cifrato con AES-256-GCM, e anche i WAL sono cifrati dallo script nel momento in cui PostgreSQL li archivia; per ripristinare bisogna prima decifrare con la chiave dei backup.
 
 Precondizione. Il test non usa la base dati di sviluppo. Crea con initdb un cluster PostgreSQL 17 temporaneo sulla porta 5433, configurato come il Database Server dell'SDD (summarize_wal attivo e archiviazione continua dei WAL in una cartella separata), ci applica le migrazioni di Prisma e lo popola con lo script dei dati di prova (sezione 2). La data dell'esecuzione è passata allo script, così il test simula due domeniche consecutive senza aspettare una settimana. L'impronta della base dati è, per ogni tabella, il numero di righe e l'md5 delle righe ordinate.
 
 | Test Case ID | Procedura | Oracolo |
 | --- | --- | --- |
 | TC_BK_1 | Prima esecuzione dello script, domenica 03/01/2027 alle 03:00; poi una seconda esecuzione lo stesso giorno. | La prima esecuzione crea un backup completo, che supera pg_verifybackup (checksum di tutti i file rispetto al manifest). La seconda non crea nulla. |
-| TC_BK_2 | Si modificano i dati (telefono di tutti gli iscritti e 2.000 e-mail registrate) e si salva l'impronta. Esecuzione dello script domenica 10/01/2027. Si ricombinano completo e incrementale con pg_combinebackup e si avvia il risultato sulla porta 5434. | Il backup è incrementale: il backup_label riporta INCREMENTAL FROM LSN, ci sono file INCREMENTAL e i dati occupano meno della metà del completo. La base dati ripristinata ha la stessa impronta salvata prima del backup. |
-| TC_BK_3 | Si modificano di nuovo i dati e si salva l'impronta. Il Database Server si ferma di colpo e la sua cartella dei dati viene cancellata. Si ricombinano completo e incrementale e si avvia il ripristino con i WAL archiviati (restore_command). | La base dati ripristinata ha l'impronta salvata prima del guasto: si recuperano anche le modifiche successive all'ultimo backup. |
+| TC_BK_2 | Si modificano i dati (telefono di tutti gli iscritti e 2.000 e-mail registrate) e si salva l'impronta. Esecuzione dello script domenica 10/01/2027. Si decifrano completo e incrementale, si ricombinano con pg_combinebackup e si avvia il risultato sulla porta 5434. | Il backup è incrementale: il backup_label riporta INCREMENTAL FROM LSN, ci sono file INCREMENTAL e i dati occupano meno della metà del completo. La base dati ripristinata ha la stessa impronta salvata prima del backup. |
+| TC_BK_3 | Si modificano di nuovo i dati e si salva l'impronta. Il Database Server si ferma di colpo e la sua cartella dei dati viene cancellata. Si decifrano e ricombinano completo e incrementale e si avvia il ripristino con i WAL archiviati, che lo script decifra uno per uno (restore_command). | La base dati ripristinata ha l'impronta salvata prima del guasto: si recuperano anche le modifiche successive all'ultimo backup. |
+| TC_BK_4 | Dopo TC_BK_3 si cercano nell'archivio dei backup e in quello dei WAL l'e-mail di un iscritto dei dati di prova e quelle inserite dalle modifiche; poi si prova a estrarre il backup completo con una chiave sbagliata. | Nei backup decifrati le e-mail si trovano, nei due archivi no. Con la chiave sbagliata l'estrazione fallisce. |
 
-La politica di backup ha anche dieci test di unità in tests/unit/scripts/backup.test.ts. Il più importante simula otto settimane di esecuzioni e controlla che si alternino un backup completo e tre incrementali; gli altri provano l'eliminazione delle catene oltre i tre mesi.
+La politica di backup ha anche quattordici test di unità in tests/unit/scripts/backup.test.ts. Il più importante simula otto settimane di esecuzioni e controlla che si alternino un backup completo e tre incrementali; altri provano l'eliminazione delle catene oltre i tre mesi, e quattro provano la cifratura: un file cifrato non contiene il testo in chiaro e si decifra uguale all'originale, mentre con una chiave sbagliata, con un file alterato o con un file che non è un backup la decifratura fallisce senza lasciare file a metà.
 
 ### 5.2 Disponibilità del servizio (RNF_A_1)
 

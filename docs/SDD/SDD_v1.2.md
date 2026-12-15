@@ -28,7 +28,7 @@ Software Engineering Project Specification
 | 07/12/2026 | 1.2 | Revisione del testo per renderlo più scorrevole (meno elenchi, grassetti e corsivi superflui); diagrammi di decomposizione (3.2) e di deployment (3.3) ridisegnati con la notazione delle slide del corso: sottosistemi come package, nodi 3D con componenti. | Team SmartFit |
 | 10/12/2026 | 1.3 | Allineamento al sistema implementato: nel capitolo 4 aggiunti i servizi introdotti durante l'implementazione, con l'eliminazione delle sessioni e la consultazione dei prenotati da parte del Personal Trainer (RF_PC_5); in 2.2 aggiornati InterfacciaPersonalTrainer, GestionePrenotazioni e Notifiche; in DG_SA_2 i valori massimi dei parametri della scheda; in 4.8 l'identificativo del dispositivo nel percorso degli endpoint. Chiave dei dispositivi del varco salvata come hash SHA-256 invece che Argon2 (DG_GAC_1, DG_CA_1, 3.3 e 3.5); risultati delle prove di carico in DG_CA_1 e DG_PC_2. | Team SmartFit |
 | 10/12/2026 | 1.4 | Risultati delle prove di carico eseguite con k6 in DG_CA_1 e DG_PC_2 e nel trade-off DG_CA_1 vs DG_CA_4, con il rimando al Test Incident Report. | Team SmartFit |
-| 15/12/2026 | 1.5 | Apertura anticipata delle connessioni all'avvio (3.7) e nuovi risultati di DG_PC_2 dopo la chiusura di TI_2; corretta la formattazione di tre voci del glossario. | Team SmartFit |
+| 15/12/2026 | 1.5 | Apertura anticipata delle connessioni all'avvio (3.7) e nuovi risultati di DG_PC_2 dopo la chiusura di TI_2; corretta la formattazione di tre voci del glossario; descritta la cifratura dei backup e dei WAL archiviati (3.4) e il passo di decifratura nel ripristino (3.7). | Team SmartFit |
 
 ## Membri del team
 
@@ -457,7 +457,7 @@ Per RNF_S_2 combiniamo tre meccanismi, tutti verso l'Archivio di backup:
 
 - l'archiviazione continua dei file WAL, che permette di riportare il database a un istante qualsiasi dopo l'ultimo backup.
 
-I backup sono cifrati e li conserviamo per almeno tre mesi. Il ripristino è descritto in 3.7 e va provato almeno una volta al mese su un ambiente separato.
+I backup sono cifrati e li conserviamo per almeno tre mesi. Lo script di backup impacchetta ogni backup in un unico archivio e lo cifra con AES-256-GCM, come i certificati ma con una chiave diversa; anche i WAL vengono cifrati uno per uno nel momento in cui il DBMS li archivia. Restano in chiaro solo il manifest e l'etichetta di ogni backup, che contengono nomi di file, checksum e posizioni nel WAL ma nessun dato, e servono al backup incrementale successivo. La chiave sta tra i segreti di configurazione del server e se ne conserva una copia fuori dal server, perché senza di essa i backup non si possono ripristinare. Il ripristino è descritto in 3.7 e va provato almeno una volta al mese su un ambiente separato.
 
 ### 3.5 Controllo degli accessi e sicurezza
 
@@ -559,7 +559,7 @@ In pratica il varco è fail-secure in ingresso, perché con un guasto resta chiu
 | Registrazione di un iscritto oltre il tempo massimo | La transazione viene annullata per intero; l'addetto vede un messaggio e può riprovare. | DG_GAC_3 |
 | Più richieste insieme sull'ultimo posto di una sessione | Vengono servite una alla volta e chi arriva dopo si vede proporre la lista d'attesa. Se il blocco non arriva in tempo la transazione si annulla e l'utente viene invitato a riprovare. | DG_PC_1, UC_PC_1 (8a) |
 | Crash del processo Node.js | Il gestore di servizi lo riavvia e il DBMS annulla le transazioni in corso. Visto che il server non ha stato in memoria, gli utenti restano autenticati e nessun dato confermato va perso. | 3.6, DG_CA_2 |
-| Perdita o danneggiamento della base dati | L'amministratore ripristina l'ultimo backup completo, gli incrementali successivi e i WAL fino a poco prima del guasto. Durante il ripristino il sistema non è disponibile e il varco resta chiuso. | RNF_S_2, DG_GAC_2 |
+| Perdita o danneggiamento della base dati | L'amministratore decifra con la chiave dei backup l'ultimo backup completo e gli incrementali successivi, li ripristina e applica i WAL archiviati fino a poco prima del guasto. Durante il ripristino il sistema non è disponibile e il varco resta chiuso. | RNF_S_2, DG_GAC_2 |
 | Errore imprevisto in un servizio | Transazione annullata, messaggio generico all'utente senza dettagli tecnici, errore scritto nel log. | DG_GAC_3, 3.5 |
 
 ## 4. Servizi dei sottosistemi

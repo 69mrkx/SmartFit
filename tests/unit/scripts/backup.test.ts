@@ -1,7 +1,19 @@
 // Test di unità della politica di backup (RNF_S_2, SDD 3.4): quale backup fare in base a
-// quelli già nell'archivio e quali catene eliminare dopo tre mesi.
-import { describe, expect, it } from "vitest";
-import { daEliminare, decidiBackup, nomeBackup, urlPerPostgres, type BackupArchiviato } from "@/scripts/backup.mjs";
+// quelli già nell'archivio, quali catene eliminare dopo tre mesi e come si cifrano i file.
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  cifraFile,
+  daEliminare,
+  decidiBackup,
+  decifraFile,
+  nomeBackup,
+  urlPerPostgres,
+  type BackupArchiviato,
+} from "@/scripts/backup.mjs";
 
 function backup(istante: string, tipo: BackupArchiviato["tipo"]): BackupArchiviato {
   const data = new Date(istante);
@@ -80,5 +92,45 @@ describe("daEliminare", () => {
 describe("urlPerPostgres", () => {
   it("toglie i parametri di Prisma dall'URL", () => {
     expect(urlPerPostgres("postgresql://u:p@localhost:5432/smartfit?schema=public")).toBe("postgresql://u:p@localhost:5432/smartfit");
+  });
+});
+
+describe("cifraFile e decifraFile", () => {
+  const cartella = mkdtempSync(path.join(tmpdir(), "smartfit-cifra-"));
+  const chiave = randomBytes(32);
+  const chiaro = path.join(cartella, "chiaro.txt");
+  const cifrato = path.join(cartella, "cifrato");
+  const contenuto = "Giulia Bianchi, giulia.bianchi@example.it, ".repeat(5000);
+  writeFileSync(chiaro, contenuto);
+
+  afterAll(() => rmSync(cartella, { recursive: true, force: true }));
+
+  it("il file cifrato non contiene il testo in chiaro e si decifra uguale all'originale", async () => {
+    await cifraFile(chiaro, cifrato, chiave);
+    expect(readFileSync(cifrato).includes("giulia.bianchi")).toBe(false);
+    const decifrato = path.join(cartella, "decifrato.txt");
+    await decifraFile(cifrato, decifrato, chiave);
+    expect(readFileSync(decifrato, "utf8")).toBe(contenuto);
+  });
+
+  it("con la chiave sbagliata la decifratura fallisce e non lascia file", async () => {
+    await cifraFile(chiaro, cifrato, chiave);
+    const uscita = path.join(cartella, "chiave-sbagliata.txt");
+    await expect(decifraFile(cifrato, uscita, randomBytes(32))).rejects.toThrow(/chiave sbagliata o file alterato/);
+    expect(existsSync(uscita)).toBe(false);
+    expect(existsSync(`${uscita}.parziale`)).toBe(false);
+  });
+
+  it("se il file cifrato è stato alterato la decifratura fallisce", async () => {
+    await cifraFile(chiaro, cifrato, chiave);
+    const dati = readFileSync(cifrato);
+    dati[100] = dati[100]! ^ 0xff;
+    const alterato = path.join(cartella, "alterato");
+    writeFileSync(alterato, dati);
+    await expect(decifraFile(alterato, path.join(cartella, "x.txt"), chiave)).rejects.toThrow(/chiave sbagliata o file alterato/);
+  });
+
+  it("rifiuta un file che non è un backup cifrato di SmartFit", async () => {
+    await expect(decifraFile(chiaro, path.join(cartella, "y.txt"), chiave)).rejects.toThrow(/non è un file cifrato/);
   });
 });

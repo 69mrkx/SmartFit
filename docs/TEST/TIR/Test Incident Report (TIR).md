@@ -16,7 +16,7 @@ Software Engineering Project Specification
 | --- | --- | --- | --- |
 | 10/12/2026 | 0.1 | Prima stesura: esecuzione completa della suite del 10/12/2026, prove di carico con k6 e incidenti emersi durante lo sviluppo. | Team SmartFit |
 | 15/12/2026 | 0.2 | Esecuzioni E7 (backup e ripristino, RNF_S_2) ed E8 (disponibilità con guasto, RNF_A_1); casi TC_BK, TC_DS e TC_US nella sezione 6.6. | Team SmartFit |
-| 15/12/2026 | 0.3 | TI_2 chiuso: apertura anticipata delle connessioni all'avvio del server e riesecuzioni E9 – E11. | Team SmartFit |
+| 15/12/2026 | 0.3 | TI_2 chiuso: apertura anticipata delle connessioni all'avvio del server e riesecuzioni E9 – E11; esecuzione E12 delle prove di backup con la cifratura (TC_BK_4). | Team SmartFit |
 
 ## Membri del team
 
@@ -79,7 +79,7 @@ Gli stessi test di unità e di integrazione girano anche su GitHub Actions a ogn
 
 ## 5. Esecuzioni
 
-Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se un test rileva un malfunzionamento lasciamo finire la suite, analizziamo e correggiamo il problema e poi rieseguiamo l'intera suite come regressione. Le esecuzioni da E1 a E6 sono del 10/12/2026, quelle da E7 a E11 del 15/12/2026.
+Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se un test rileva un malfunzionamento lasciamo finire la suite, analizziamo e correggiamo il problema e poi rieseguiamo l'intera suite come regressione. Le esecuzioni da E1 a E6 sono del 10/12/2026, quelle da E7 a E12 del 15/12/2026.
 
 | Esecuzione | Livello | Comando | Test eseguiti | Malfunzionamenti |
 | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se 
 | E9 | Carico, prenotazioni, subito dopo l'avvio del server | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
 | E10 | Carico, prenotazioni, subito dopo l'avvio del server | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
 | E11 | Carico, prenotazioni, subito dopo l'avvio del server | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
+| E12 | Backup e ripristino con backup e WAL cifrati | npm run test:backup; test di unità di backup.test | 18 (14 di unità, 4 di ripristino) | 0 |
 
 In E2 Playwright riporta anche 64 test saltati. Non sono test falliti: ogni file di test gira solo sul profilo del dispositivo a cui è destinato (per esempio i test della segreteria solo su desktop e quelli della prenotazione solo su smartphone), per cui ogni test compare una volta come eseguito e una come saltato sull'altro profilo.
 
@@ -121,7 +122,7 @@ Prima di queste esecuzioni la suite di unità e di integrazione è stata eseguit
 
 ## 6. Esito dei test case
 
-Come nel Test Plan, seguiamo la convenzione delle slide: un test ha successo quando rileva un malfunzionamento. Per evitare confusioni con Vitest e Playwright, che usano la convenzione opposta, nella colonna Esito scriviamo direttamente se il test ha rilevato o no un malfunzionamento. I test case delle sezioni da 6.1 a 6.4 sono stati eseguiti in E1 o in E2, quelli della sezione 6.6 in E7 ed E8.
+Come nel Test Plan, seguiamo la convenzione delle slide: un test ha successo quando rileva un malfunzionamento. Per evitare confusioni con Vitest e Playwright, che usano la convenzione opposta, nella colonna Esito scriviamo direttamente se il test ha rilevato o no un malfunzionamento. I test case delle sezioni da 6.1 a 6.4 sono stati eseguiti in E1 o in E2, quelli della sezione 6.6 in E7, E8 ed E12.
 
 ### 6.1 Registrazione di un nuovo iscritto (UC_GAC_1)
 
@@ -208,9 +209,10 @@ Responsabile: Mirko Cirillo. Requisiti: RNF_S_2, RNF_A_1, RNF_U_1, DG_GAC_2, DG_
 
 | Test Case ID | Caso | Esito | Test Incident |
 | --- | --- | --- | --- |
-| TC_BK_1 | Primo backup completo, verificato con pg_verifybackup; nessun backup alla seconda esecuzione | Nessun malfunzionamento (E7) | — |
-| TC_BK_2 | Backup incrementale una settimana dopo; ripristino di completo più incrementale | Nessun malfunzionamento (E7) | — |
-| TC_BK_3 | Perdita della base dati; ripristino con i WAL archiviati fino al guasto | Nessun malfunzionamento (E7) | — |
+| TC_BK_1 | Primo backup completo, verificato con pg_verifybackup; nessun backup alla seconda esecuzione | Nessun malfunzionamento (E7, E12) | — |
+| TC_BK_2 | Backup incrementale una settimana dopo; ripristino di completo più incrementale | Nessun malfunzionamento (E7, E12) | — |
+| TC_BK_3 | Perdita della base dati; ripristino con i WAL archiviati fino al guasto | Nessun malfunzionamento (E7, E12) | — |
+| TC_BK_4 | Backup e WAL archiviati non leggibili senza la chiave; estrazione con chiave sbagliata | Nessun malfunzionamento (E12) | — |
 | TC_DS_1 | 30 minuti di sonda e traffico con crash e riavvio del server | Nessun malfunzionamento (E8) | — |
 | TC_US_1 – TC_US_3 | Usability test con utenti al primo utilizzo | Non ancora eseguito: le sessioni con i partecipanti sono pianificate entro il 18/12 | — |
 

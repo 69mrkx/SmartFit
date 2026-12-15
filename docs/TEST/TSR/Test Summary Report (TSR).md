@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.3 |
+| Versione Documento | 0.4 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -17,6 +17,7 @@ Software Engineering Project Specification
 | 10/12/2026 | 0.1 | Prima stesura, sulle esecuzioni del 10/12/2026 riportate nel Test Incident Report 0.1. | Team SmartFit |
 | 15/12/2026 | 0.2 | Verifiche di RNF_S_2 e RNF_A_1 (esecuzioni E7 ed E8) e pianificazione dell'usability test di RNF_U_1, nella nuova sezione 6; sezioni successive rinumerate. | Team SmartFit |
 | 15/12/2026 | 0.3 | Chiusura di TI_2 con le prove di carico E9 – E11. | Team SmartFit |
+| 15/12/2026 | 0.4 | Prova della cifratura dei backup (E12, TC_BK_4) nella sezione 6; tolto il limite sulla cifratura non provata. | Team SmartFit |
 
 ## Membri del team
 
@@ -57,7 +58,7 @@ Relazione con il Test Plan. Il Test Summary Report fa riferimento alle attività
 
 Relazione con il Test Case Specification. Il Test Summary Report contiene il sunto dell'esecuzione dei casi di test di sistema e di unità specificati nel Test Case Specification.
 
-Relazione con il Test Incident Report. Il Test Summary Report contiene il sunto delle esecuzioni (E1 – E11) e degli incidenti (TI_1 – TI_3) descritti nel Test Incident Report, a cui rimandiamo per i dettagli.
+Relazione con il Test Incident Report. Il Test Summary Report contiene il sunto delle esecuzioni (E1 – E12) e degli incidenti (TI_1 – TI_3) descritti nel Test Incident Report, a cui rimandiamo per i dettagli.
 
 ## 3. Testing di unità e di integrazione
 
@@ -136,11 +137,11 @@ Nella prima versione di questo documento RNF_S_2, RNF_A_1 e RNF_U_1 restavano fu
 
 | Prova | Requisiti | Esecuzione | Soglia | Risultato |
 | --- | --- | --- | --- | --- |
-| Backup e ripristino (TC_BK_1 – TC_BK_3) | RNF_S_2, DG_GAC_2 | E7 | Ripristino con gli stessi dati di prima della perdita | Backup completo verificato, incrementale settimanale, ripristino identico sia dai soli backup sia con i WAL fino al guasto |
+| Backup e ripristino (TC_BK_1 – TC_BK_4) | RNF_S_2, DG_GAC_2 | E7, E12 | Ripristino con gli stessi dati di prima della perdita; dati non leggibili senza la chiave | Backup completo verificato, incrementale settimanale, ripristino identico sia dai soli backup sia con i WAL fino al guasto; nessun dato in chiaro negli archivi |
 | Disponibilità con guasto (TC_DS_1) | RNF_A_1, DG_CA_2 | E8 | Almeno il 99% dei controlli con il sistema disponibile | 99,9% su 901 controlli in 30 minuti, con il server tornato disponibile 2,1 s dopo il crash |
 | Usability test (TC_US_1 – TC_US_3) | RNF_U_1, DG_PC_4, DG_SA_3 | — | Operazione base completata da ogni partecipante entro 10 minuti senza aiuto | Non ancora eseguito |
 
-Per RNF_S_2 il test prova lo stesso script che in esercizio gira ogni settimana, su un cluster PostgreSQL creato apposta e poi cancellato. Il backup incrementale contiene solo i blocchi cambiati: i suoi file di dati occupano meno della metà di quelli del completo. Ai tre casi si aggiungono dieci test di unità della politica di backup, che con otto settimane simulate controllano l'alternanza di un completo e tre incrementali e l'eliminazione delle catene oltre i tre mesi.
+Per RNF_S_2 il test prova lo stesso script che in esercizio gira ogni settimana, su un cluster PostgreSQL creato apposta e poi cancellato. Il backup incrementale contiene solo i blocchi cambiati: i suoi file di dati occupano meno della metà di quelli del completo. Backup e WAL archiviati sono cifrati con AES-256-GCM: in E12, dopo un ripristino riuscito, l'e-mail di un iscritto non compare né nell'archivio dei backup né in quello dei WAL, e con una chiave sbagliata il backup non si estrae. Ai quattro casi si aggiungono quattordici test di unità, che con otto settimane simulate controllano l'alternanza di un completo e tre incrementali, l'eliminazione delle catene oltre i tre mesi e il rifiuto di file alterati o di chiavi sbagliate.
 
 Per RNF_A_1 il requisito ammette l'1% di indisponibilità negli orari di apertura: su 30 minuti sono 18 secondi. Il crash dell'Application Server ne ha consumati circa 2, il tempo di far ripartire il processo Node.js. Con 14 ore di apertura al giorno, l'1% su un mese sono circa 4 ore, quindi anche molti riavvii al mese restano dentro la soglia; a pesare sarebbero guasti più lunghi, come quello della base dati, che non abbiamo simulato (sezione 8).
 
@@ -170,7 +171,7 @@ Coverage. Misura solo i test di unità e di integrazione: le parti dell'Interfac
 
 Prova di disponibilità. Misura la disponibilità su 30 minuti e non sul mese di esercizio di DG_CA_2, su un portatile e non sui due server dell'SDD. Il guasto simulato è il crash del processo dell'applicazione; non abbiamo simulato la caduta della base dati, della rete o della macchina, e in esercizio il riavvio va affidato al gestore dei servizi del sistema operativo, che noi abbiamo sostituito con un riavvio manuale immediato.
 
-Prova di backup. Prova il meccanismo di backup e ripristino, ma con le date passate allo script: che il pianificatore del Database Server lo lanci davvero ogni settimana si potrà controllare solo in esercizio. La cifratura dei backup prevista dall'SDD (3.4) è affidata al supporto dell'archivio e non è provata.
+Prova di backup. Prova il meccanismo di backup e ripristino, ma con le date passate allo script: che il pianificatore del Database Server lo lanci davvero ogni settimana si potrà controllare solo in esercizio.
 
 Usability test. Con sei partecipanti il campione è piccolo e scelto tra conoscenti, quindi l'esito indica se ci sono ostacoli evidenti al primo utilizzo, non quanto il sistema sia facile per tutti gli utenti della palestra.
 
@@ -178,4 +179,4 @@ Usability test. Con sei partecipanti il campione è piccolo e scelto tra conosce
 
 Il Test Plan considera completo il testing quando tutti i casi di test della sua sezione 9 sono stati eseguiti senza malfunzionamenti aperti, quando la branch coverage dell'Application Logic è almeno del 75% e quando l'intera suite viene rieseguita come regressione a ogni modifica.
 
-Tutti i 43 casi di test di sistema e i 32 casi di test di unità del Test Case Specification sono stati eseguiti e nessuno ha rilevato malfunzionamenti. La branch coverage dell'Application Logic è del 95,6%. La suite di unità e di integrazione viene rieseguita a ogni pull request da GitHub Actions, e quella di sistema l'abbiamo rieseguita per intero dopo l'ultima modifica (pull request 8). Le prove di RNF_S_2 e RNF_A_1 (E7, E8) non hanno rilevato malfunzionamenti, mentre l'usability test di RNF_U_1 non è ancora stato eseguito (sezione 6): finché mancano TC_US_1 – TC_US_3, che ora fanno parte della sezione 9 del Test Plan, il primo criterio non è soddisfatto del tutto. Non ci sono incidenti aperti: TI_2, sul tempo di risposta delle prenotazioni sotto carico, è stato chiuso con le esecuzioni E9 – E11 (sezione 7).
+Tutti i 43 casi di test di sistema e i 32 casi di test di unità del Test Case Specification sono stati eseguiti e nessuno ha rilevato malfunzionamenti. La branch coverage dell'Application Logic è del 95,6%. La suite di unità e di integrazione viene rieseguita a ogni pull request da GitHub Actions, e quella di sistema l'abbiamo rieseguita per intero dopo l'ultima modifica (pull request 8). Le prove di RNF_S_2 e RNF_A_1 (E7, E8, E12) non hanno rilevato malfunzionamenti, mentre l'usability test di RNF_U_1 non è ancora stato eseguito (sezione 6): finché mancano TC_US_1 – TC_US_3, che ora fanno parte della sezione 9 del Test Plan, il primo criterio non è soddisfatto del tutto. Non ci sono incidenti aperti: TI_2, sul tempo di risposta delle prenotazioni sotto carico, è stato chiuso con le esecuzioni E9 – E11 (sezione 7).

@@ -98,29 +98,29 @@ Software Engineering Project Specification
 
 ### 1.1 Obiettivo del Sistema
 
-Il progetto SmartFit nasce per rispondere alle inefficienze operative e gestionali che caratterizzano i moderni centri fitness e le strutture sportive. Attualmente, la conduzione quotidiana delle attività si basa su strumenti frammentati o procedure manuali e cartacee, le quali generano frequenti disservizi:
+SmartFit nasce per risolvere le inefficienze operative e gestionali tipiche dei centri fitness e delle strutture sportive di oggi. Le attività di tutti i giorni si basano ancora su strumenti frammentati o su procedure manuali e cartacee, che causano spesso disservizi:
 
-- Code e sovraccarico al desk di segreteria: il personale è costretto a gestire manualmente le anagrafiche, le scadenze dei piani di abbonamento e la conformità medico-sanitaria dei tesserati.
+- Code e sovraccarico al desk di segreteria: il personale deve gestire a mano le anagrafiche, le scadenze dei piani di abbonamento e la validità dei certificati medici dei tesserati.
 
-- Mancato rispetto delle normative di sicurezza sanitaria: l'assenza di un controllo automatizzato aumenta il rischio di consentire l'ingresso ad atleti sprovvisti di certificato medico in corso di validità.
+- Mancato rispetto delle normative di sicurezza sanitaria: senza un controllo automatico è più facile che entri un atleta senza un certificato medico valido.
 
-- Criticità nella gestione delle attività di gruppo: la mancanza di una regolamentazione in tempo reale porta al sovraffollamento dei corsi collettivi o a una gestione inefficiente delle disdette e delle liste d’attesa.
+- Criticità nella gestione delle attività di gruppo: senza un controllo dei posti in tempo reale i corsi collettivi finiscono sovraffollati, e disdette e liste d’attesa sono gestite male.
 
-- Dispersione dei piani tecnici: l'uso di schede di allenamento cartacee comporta frequenti smarrimenti da parte degli atleti e ostacola il monitoraggio progressivo da parte dei trainer.
+- Dispersione dei piani tecnici: gli atleti perdono spesso le schede di allenamento cartacee, e per i trainer è difficile seguire i loro progressi nel tempo.
 
-Lo scopo di SmartFit è fornire una piattaforma software centralizzata che integri e ottimizzi la cooperazione tra i quattro attori cardine della struttura: Addetto alla Segreteria, Utente Iscritto, Personal Trainer e Sistema Tornello.
+Lo scopo di SmartFit è fornire una piattaforma software centralizzata che colleghi e semplifichi il lavoro dei quattro attori principali della struttura: Addetto alla Segreteria, Utente Iscritto, Personal Trainer e Sistema Tornello.
 
-Nello specifico, il sistema si prefigge di:
+In particolare, con il sistema vogliamo:
 
-- Digitalizzare il ciclo di vita degli iscritti: consentire alla segreteria la registrazione anagrafica, la sottoscrizione e il rinnovo dei piani di abbonamento e la verifica/archiviazione digitale dei certificati medici con tracciamento delle relative date di scadenza.
+- Digitalizzare il ciclo di vita degli iscritti: permettere alla segreteria di registrare i dati anagrafici, sottoscrivere e rinnovare i piani di abbonamento, verificare e archiviare in digitale i certificati medici tenendo traccia delle loro date di scadenza.
 
-- Ottimizzare la fruizione dei servizi per gli atleti: permettere agli iscritti la consultazione autonoma del calendario settimanale, la prenotazione dei posti ai corsi collettivi entro il limite di capienza massima prestabilito, e la gestione trasparente di disdette e code di attesa.
+- Semplificare l'uso dei servizi per gli atleti: permettere agli iscritti di consultare da soli il calendario settimanale, di prenotare un posto ai corsi collettivi entro la capienza massima stabilita e di gestire in modo chiaro disdette e code di attesa.
 
 - Fornire uno strumento tecnico per i trainer: permettere agli istruttori di comporre, personalizzare (specificando esercizi, serie, ripetizioni e tempi di recupero) e assegnare schede di allenamento digitali direttamente sui profili dei singoli utenti.
 
-- Automatizzare la sicurezza al varco: coordinare il sistema di ingresso della palestra verificando in tempo reale, al momento del passaggio al tornello, la compresenza di un abbonamento attivo e di un certificato medico valido, sbloccando l'accesso o notificando tempestivamente l'irregolarità riscontrata.
+- Automatizzare la sicurezza al varco: comandare il sistema di ingresso della palestra e, quando l'iscritto passa al tornello, verificare in tempo reale che abbia sia un abbonamento attivo sia un certificato medico valido, sbloccando l'accesso oppure segnalando subito il problema riscontrato.
 
-L'introduzione di SmartFit punta a incrementare sensibilmente la qualità del servizio percepito dagli atleti, ridurre i tempi di attesa e garantire la piena conformità legale e sanitaria della struttura senza richiedere l'impiego di ulteriore personale.
+Con SmartFit vogliamo migliorare di molto la qualità del servizio percepita dagli atleti, ridurre i tempi di attesa e far rispettare alla struttura tutte le norme legali e sanitarie, senza bisogno di altro personale.
 
 ### 1.2 Ambito del Sistema
 
@@ -164,27 +164,27 @@ L'introduzione di SmartFit punta a incrementare sensibilmente la qualità del se
 
 - Out-of-Scope:
 
-- Gestione della contabilità e pagamenti POS/gateway bancari: Il sistema gestisce lo stato dell'abbonamento (attivo, scaduto), ma non integra l'elaborazione contabile interna della società o le transazioni con gateway di pagamento esterni/POS fisici (eventualmente demandati a sistemi terzi).
+- Gestione della contabilità e pagamenti POS/gateway bancari: il sistema gestisce lo stato dell'abbonamento (attivo, scaduto), ma non si occupa della contabilità interna della società né dei pagamenti tramite gateway esterni o POS fisici, che eventualmente restano affidati a sistemi terzi.
 
-- Funzionamento offline dei tornelli: La validazione dell'accesso si basa sulla verifica in tempo reale sul database centrale; non è prevista una logica di accesso autonomo con cache locale disconnessa.
+- Funzionamento offline dei tornelli: la validazione dell'accesso si basa sulla verifica in tempo reale sul database centrale; non è previsto che il varco decida da solo usando una copia locale dei dati quando è scollegato.
 
-- Diagnostica medica e rilascio certificati: SmartFit non interagisce con sistemi sanitari né redige certificati: si limita all'archiviazione del documento e alla memorizzazione della data di scadenza verificata dalla segreteria.
+- Diagnostica medica e rilascio certificati: SmartFit non comunica con sistemi sanitari e non redige certificati: archivia soltanto il documento e la data di scadenza verificata dalla segreteria.
 
-- Servizi accessori: Moduli di e-commerce (vendita integratori o merchandising), gestione bar/ristoro interno, prenotazione di campi sportivi o spazi non legati ai corsi di gruppo/sala pesi.
+- Servizi accessori: moduli di e-commerce (vendita integratori o merchandising), gestione bar/ristoro interno, prenotazione di campi sportivi o spazi non legati ai corsi di gruppo/sala pesi.
 
-- Creazione e gestione degli account del personale: gli account degli addetti alla segreteria e degli istruttori vengono creati e configurati manualmente da tecnici esterni al sistema. SmartFit si limita a consentire l'autenticazione del personale e ad abilitare le funzionalità previste dal ruolo.
+- Creazione e gestione degli account del personale: gli account degli addetti alla segreteria e degli istruttori li creano e li configurano a mano tecnici esterni al sistema. SmartFit permette soltanto al personale di autenticarsi e abilita le funzionalità previste dal suo ruolo.
 
 ### 1.3 Obiettivi e Criteri di Successo
 
 Obiettivi:
 
-- Obiettivo 1: Azzeramento degli accessi non autorizzati alle strutture: impedire in modo assoluto e automatico l’accesso agli utenti con abbonamento scaduto o certificato medico non valido.
+- Obiettivo 1: Azzeramento degli accessi non autorizzati alle strutture: impedire sempre, in automatico, l’accesso agli utenti con abbonamento scaduto o certificato medico non valido.
 
-- Obiettivo 2: Eliminazione dei colli di bottiglia al desk della segreteria: Ridurre i tempi di attesa degli utenti per iscrizioni, rinnovi e verifica delle scadenze dei certificati.
+- Obiettivo 2: Eliminazione dei colli di bottiglia al desk della segreteria: ridurre i tempi di attesa degli utenti per iscrizioni, rinnovi e verifica delle scadenze dei certificati.
 
 - Obiettivo 3: Controllo in tempo reale e automatico della capienza delle sale: evitare il sovraffollamento dei corsi gestendo prenotazioni, posti disponibili e liste d’attesa.
 
-- Obiettivo 4: Digitalizzazione: Eliminare la dispersione cartacea delle schede di allenamento permettendo agli istruttori di creare, assegnare e aggiornare i piani direttamente sul profilo dell’utente.
+- Obiettivo 4: Digitalizzazione: eliminare le schede di allenamento su carta, che si disperdono, permettendo agli istruttori di creare, assegnare e aggiornare i piani direttamente sul profilo dell’utente.
 
 Criteri di successo:
 
@@ -230,35 +230,35 @@ Criteri di successo:
 
 ### 1.5 Riferimenti
 
-Di seguito la lista di documenti a cui si fa riferimento:
+I documenti a cui facciamo riferimento sono:
 
 - Statement Of Work;
 
 ### 1.6 Organizzazione del Documento
 
-Il presente documento è organizzato in quattro sezioni principali: la Sezione 1 introduce gli obiettivi, l'ambito e i criteri di successo del progetto SmartFit. La Sezione 2 analizza il sistema attuale, evidenziandone limiti e criticità operative attraverso un Activity Diagram dei processi as-is. La Sezione 3 descrive dettagliatamente il sistema proposto 'to-be', formalizzando i requisiti funzionali, i vincoli non funzionali e i modelli di analisi (scenari concreti, casi d'uso, modello ad oggetti BCE, dinamico e mock-up dell'interfaccia). La Sezione 4 fornisce il glossario dei termini tecnici e di dominio adottati.
+Il documento è diviso in quattro sezioni. La Sezione 1 presenta gli obiettivi, l'ambito e i criteri di successo del progetto SmartFit. La Sezione 2 analizza il sistema attuale e ne mostra limiti e problemi operativi con un Activity Diagram dei processi as-is. La Sezione 3 descrive nel dettaglio il sistema proposto 'to-be': requisiti funzionali, vincoli non funzionali e modelli di analisi (scenari concreti, casi d'uso, modello ad oggetti BCE, modello dinamico e mock-up dell'interfaccia). La Sezione 4 è il glossario dei termini tecnici e di dominio usati.
 
 ## 2. Sistema attuale
 
 ### 2.1 Contesto operativo del sistema attuale
 
-Attualmente, le attività del centro fitness sono gestite attraverso una combinazione eterogenea di registri cartacei al desk, scambi informali su canali di messaggistica istantanea (es. gruppi WhatsApp per i corsi) e fogli di calcolo Excel archiviati localmente sulle singole postazioni della segreteria.
+Oggi le attività del centro fitness si gestiscono con strumenti diversi tra loro: registri cartacei al desk, messaggi informali sulle app di messaggistica (es. gruppi WhatsApp per i corsi) e fogli di calcolo Excel salvati sulle singole postazioni della segreteria.
 
-La compilazione dei piani di allenamento da parte degli istruttori avviene tuttora su schede cartacee compilate a mano e custodite direttamente dagli atleti, mentre la verifica della validità di abbonamenti e certificati medici è affidata al controllo visivo manuale del personale all'ingresso. Questa frammentazione comporta una totale perdita di tracciabilità operativa e un forte disallineamento informativo tra segreteria, staff tecnico e iscritti.
+Gli istruttori scrivono ancora i piani di allenamento a mano su schede di carta, che poi conservano gli atleti, mentre la validità di abbonamenti e certificati medici la controlla a vista il personale all'ingresso. Con strumenti così frammentati non resta traccia delle operazioni, e segreteria, staff tecnico e iscritti lavorano spesso su informazioni diverse.
 
 ### 2.2 Limiti e punti critici identificati
 
-- Ridondanza dei dati e inconsistenza informativa: Assenza di una Single Source of Truth centralizzata; le variazioni anagrafiche, i rinnovi e i pagamenti registrati sui fogli di calcolo locali non si riflettono in tempo reale sui registri di sala o sulle presenze ai corsi, provocando disallineamenti e duplicazioni.
+- Ridondanza dei dati e inconsistenza informativa: manca una Single Source of Truth centralizzata, per cui le variazioni anagrafiche, i rinnovi e i pagamenti registrati sui fogli di calcolo locali non arrivano subito ai registri di sala o alle presenze ai corsi, e si creano disallineamenti e duplicati.
 
-- Colli di bottiglia e tempi di attesa elevati: La gestione manuale causa congestioni e code al desk di segreteria nelle fasce orarie di punta. Inoltre, la prenotazione asincrona dei corsi tramite messaggi richiede tempi di conferma e gestione delle disdette che generano sovraffollamento o posti vuoti non riassegnati.
+- Colli di bottiglia e tempi di attesa elevati: la gestione manuale crea code al desk di segreteria nelle ore di punta. In più, con le prenotazioni via messaggio conferme e disdette richiedono tempo, e così i corsi finiscono sovraffollati oppure restano posti vuoti che nessuno riassegna.
 
-- Dispersione dei piani tecnici: L'uso esclusivo di supporti cartacei per le schede di allenamento favorisce il frequente smarrimento o deterioramento del documento da parte dell'atleta, ostacolando il monitoraggio storico dei carichi e dei progressi da parte del trainer.
+- Dispersione dei piani tecnici: le schede di allenamento esistono solo su carta, quindi gli atleti le perdono o le rovinano spesso e il trainer fatica a seguire nel tempo carichi e progressi.
 
-- Sicurezza e conformità normativa: Assenza di un meccanismo di blocco automatico e di un registro cronologico (audit trail) certificato sugli accessi. Ciò espone la struttura al rischio legale e assicurativo di consentire l'ingresso ad atleti con certificato medico agonistico/non agonistico scaduto o abbonamento non regolarizzato.
+- Sicurezza e conformità normativa: non c'è un blocco automatico degli accessi né un registro cronologico certificato (audit trail) degli ingressi. Per questo la struttura rischia, sul piano legale e assicurativo, di far entrare atleti con il certificato medico agonistico o non agonistico scaduto o con l'abbonamento non in regola.
 
 ### 2.3 Activity Diagram dello stato attuale
 
-Le attività del processo attuale sono schematizzate nel seguente activity diagram:
+L'activity diagram seguente schematizza le attività del processo attuale:
 
 *[Figura: vedere il documento .docx]*
 
@@ -266,21 +266,15 @@ Le attività del processo attuale sono schematizzate nel seguente activity diagr
 
 ### 3.1 Sintesi della sezione
 
-La presente sezione è articolata come segue:
-
-• Requisiti Funzionali (3.2): definiscono i servizi erogati dal sistema suddivisi nei quattro macro-moduli operativi e introducono gli attori partecipanti.
-
-• Requisiti Non Funzionali (3.3): stabiliscono i vincoli qualitativi, prestazionali, architetturali e normativi (GDPR) secondo il modello FURPS+.
-
-• Modello del Sistema (3.4): formalizza il comportamento e la struttura del software attraverso scenari narrativi, casi d'uso, modelli ad oggetti BCE, diagrammi dinamici e percorsi di navigazione dell'interfaccia utente.
+La sezione è divisa in tre parti. I Requisiti Funzionali (3.2) descrivono i servizi offerti dal sistema, divisi nei quattro macro-moduli operativi, e presentano gli attori coinvolti. I Requisiti Non Funzionali (3.3) fissano i vincoli di qualità, di prestazione, architetturali e normativi (GDPR) secondo il modello FURPS+. Il Modello del Sistema (3.4) descrive il comportamento e la struttura del software con scenari narrativi, casi d'uso, modelli ad oggetti BCE, diagrammi dinamici e percorsi di navigazione dell'interfaccia utente.
 
 ### 3.2 Requisiti Funzionali
 
-I requisiti funzionali del sistema SmartFit sono organizzati in quattro macro-moduli operativi (Gestioni), corrispondenti alle aree di business della struttura fitness.
+Abbiamo organizzato i requisiti funzionali di SmartFit in quattro macro-moduli operativi (Gestioni), uno per ciascuna area di business della struttura fitness.
 
 #### RF_GAC: Gestione Anagrafica, Abbonamenti e Certificati
 
-Modulo dedicato alla registrazione dei profili degli iscritti, alla gestione del listino abbonamenti con relativi rinnovi e all'archiviazione e verifica della conformità sanitaria dei certificati medici.
+Il modulo si occupa della registrazione dei profili degli iscritti, del listino degli abbonamenti con i relativi rinnovi e dell'archiviazione e verifica della validità sanitaria dei certificati medici.
 
 | ID Requisito | Titolo Funzionalità | Descrizione Operativa | Priorità |
 | --- | --- | --- | --- |
@@ -291,7 +285,7 @@ Modulo dedicato alla registrazione dei profili degli iscritti, alla gestione del
 
 #### RF_PC: Gestione Prenotazione Corsi
 
-Modulo dedicato alla consultazione del planning settimanale delle lezioni, alla prenotazione dei posti nel rispetto delle capienze di sala, alla gestione delle disdette con subentro automatico alla gestione della lista d'attesa (iscrizione, consultazione della posizione e rinuncia) e alla gestione delle sessioni di corso da parte del Personal Trainer.
+Il modulo si occupa della consultazione del planning settimanale delle lezioni, della prenotazione dei posti nel rispetto della capienza delle sale, delle disdette con il subentro automatico, della lista d'attesa (iscrizione, consultazione della posizione e rinuncia) e della gestione delle sessioni di corso da parte del Personal Trainer.
 
 | ID Requisito | Titolo Funzionalità | Descrizione Operativa | Priorità |
 | --- | --- | --- | --- |
@@ -303,7 +297,7 @@ Modulo dedicato alla consultazione del planning settimanale delle lezioni, alla 
 
 #### RF_SA: Gestione Schede di Allenamento
 
-Modulo dedicato agli strumenti tecnici per i personal trainer: definizione del catalogo degli esercizi fisici, composizione personalizzata delle schede tecniche e assegnazione digitale ai tesserati.
+Il modulo raccoglie gli strumenti di lavoro dei personal trainer: il catalogo degli esercizi fisici, la composizione delle schede personalizzate e la loro assegnazione digitale ai tesserati.
 
 | ID Requisito | Titolo Funzionalità | Descrizione Operativa | Priorità |
 | --- | --- | --- | --- |
@@ -313,7 +307,7 @@ Modulo dedicato agli strumenti tecnici per i personal trainer: definizione del c
 
 #### RF_CA: Gestione Controllo Accessi
 
-Modulo dedicato all'automazione del transito ai tornelli Mediante lettura delle credenziali e verifica in tempo reale della compresenza di abbonamento attivo e certificato medico non scaduto.
+Il modulo automatizza il transito ai tornelli: legge la credenziale e verifica in tempo reale che l'iscritto abbia sia un abbonamento attivo sia un certificato medico non scaduto.
 
 | ID Requisito | Titolo Funzionalità | Descrizione Operativa | Priorità |
 | --- | --- | --- | --- |
@@ -323,7 +317,7 @@ Modulo dedicato all'automazione del transito ai tornelli Mediante lettura delle 
 
 ### 3.3 Requisiti Non Funzionali
 
-Nella presente sezione sono definiti i requisiti non funzionali del sistema SmartFit, formalizzati secondo la classificazione standard FURPS+ (Usability, Reliability, Performance, Supportability, più i vincoli di Implementazione e Legali). Tali requisiti specificano i criteri di qualità, sicurezza, tempo di risposta e conformità normativa che il sistema deve garantire trasversalmente durante il suo ciclo di vita operativo.
+In questa sezione definiamo i requisiti non funzionali di SmartFit, classificati secondo lo standard FURPS+ (Usability, Reliability, Performance, Supportability, più i vincoli di Implementazione e Legali). Questi requisiti fissano i criteri di qualità, sicurezza, tempo di risposta e conformità alle norme che il sistema deve rispettare in tutte le sue parti e per tutto il tempo in cui è in esercizio.
 
 #### 3.3.1 Usabilità
 
@@ -367,17 +361,17 @@ Nella presente sezione sono definiti i requisiti non funzionali del sistema Smar
 
 ### 3.4 Modello del Sistema
 
-Il modello del sistema proposto traduce le specifiche informali dei requisiti in una rappresentazione strutturata e rigorosa. Nelle sotto-sezioni che seguono vengono descritti gli Scenari di utilizzo pratico, il Modello dei Casi d'Uso che astrae le funzionalità core della piattaforma, l'Analysis Object Model (BCE) e il Modello Dinamico che ne illustra l'interazione temporale.
+Il modello del sistema proposto traduce i requisiti, scritti in modo informale, in una descrizione strutturata e precisa. Nelle sottosezioni che seguono descriviamo gli Scenari d'uso concreti, il Modello dei Casi d'Uso con le funzionalità principali della piattaforma, l'Analysis Object Model (BCE) e il Modello Dinamico, che mostra come gli oggetti interagiscono nel tempo.
 
 #### 3.4.1 Scenari
 
-Gli scenari descrivono istanze concrete e contestualizzate di interazione tra gli utenti e il sistema SmartFit, illustrando il comportamento della piattaforma dal punto di vista dell'utente finale. Di seguito sono riportati gli scenari più rappresentativi per ciascuna area di business della struttura fitness.
+Gli scenari raccontano casi concreti di interazione tra gli utenti e SmartFit e mostrano come si comporta la piattaforma dal punto di vista di chi la usa. Qui riportiamo gli scenari più rappresentativi per ciascuna area di business della struttura fitness.
 
 | Nome Scenario: SC_GAC_1 Registrazione Nuovo Iscritto con Sottoscrizione Abbonamento e Caricamento Certificato |
 | --- |
 | Attori Coinvolti: Federica (Addetta alla segreteria), Marco (Nuovo Utente) |
 | Flusso degli Eventi |
-| Attori: Marco si presenta al desk con l’intenzione di iscriversi e consegna a Federica un documento di riconoscimento, e il certificato medico rilasciato dal suo medico curante. Federica apre la pagina per l'iscrizione di un nuovo iscritto |
+| Attori: Marco si presenta al desk con l’intenzione di iscriversi e consegna a Federica un documento di riconoscimento e il certificato medico rilasciato dal suo medico curante. Federica apre la pagina per l'iscrizione di un nuovo iscritto |
 | Sistema: il sistema consente l’accesso a Federica e mostra la pagina con i campi dei dati anagrafici (Nome, cognome, codice fiscale, data di nascita, e-mail) e i campi dei dati del certificato medico (Scadenza, Dottore che l'ha erogato, file del certificato) |
 | Attori: Federica inserisce i dati anagrafici: ( Nome: Marco, cognome: Rossi, Codice Fiscale: “MRCRSS05L25G813P”, data di nascita: 25/07/2005, e-mail: marco.rossi05@email.it) e del certificato (Scadenza: “01/01/2027”, medico che l'ha erogato: "Dott. Carlo Giugliano”) nel sistema, allega la scansione PDF del certificato e seleziona conferma |
 | Sistema: il sistema verifica la completezza e la validità dei dati inseriti, aggiorna i dati nel database centrale e imposta la data di scadenza del certificato medico, genera una password temporanea per Marco e conferma l’avvenuta creazione del profilo. Il sistema successivamente reindirizza Federica alla pagina per la selezione di un abbonamento, con le possibili scelte:Sala pesi: Mensile, Trimestrale, Semestrale, AnnualeSala pesi e Corsi: Trimestrale, Annuale |
@@ -388,11 +382,11 @@ Gli scenari descrivono istanze concrete e contestualizzate di interazione tra gl
 | --- |
 | Attori Coinvolti: Marica (Addetta alla segreteria), Alessio (Utente iscritto) |
 | Flusso degli Eventi |
-| Attori: Alessio si reca al desk perchè il suo abbonamento risulta scaduto, viene accolto da Marica che gli chiede la sua e-mail, Alessio gliela detta e Marica si connette alla pagina per rinnovare l’abbonamento di un utente iscritto. |
+| Attori: Alessio si reca al desk perché il suo abbonamento risulta scaduto, viene accolto da Marica che gli chiede la sua e-mail, Alessio gliela detta e Marica si connette alla pagina per rinnovare l’abbonamento di un utente iscritto. |
 | Sistema: Il sistema mostra la pagina con i campi da compilare: e-mail e codice fiscale. |
 | Attori: Marica inserisce l’e-mail di Alessio (alessio98@email.it) e preme invio |
 | Sistema: Il sistema carica le informazioni relative all’e-mail (nome, cognome, codice fiscale, stato abbonamento) e chiede conferma per la verifica dell’utente. |
-| Attori: Marica conferma la corrispondenza dell’utente e legge lo stato dell’abbonamento (“Scaduto”), quindi preme sul pulsante per rinnovare l'abbonamento . |
+| Attori: Marica conferma la corrispondenza dell’utente e legge lo stato dell’abbonamento (“Scaduto”), quindi preme sul pulsante per rinnovare l'abbonamento. |
 | Sistema: Il sistema mostra la pagina per il rinnovo di un utente iscritto con la possibilità di rinnovare l’abbonamento precedente o sottoscriverne uno nuovo. |
 | Attori: Marica chiede ad Alessio quale piano preferisce e Alessio risponde che vuole rinnovare il suo vecchio abbonamento “Sala pesi – Semestrale”. Quindi Marica clicca sul bottone di rinnovo del piano di abbonamento precedente dando conferma al sistema dell’avvenuto pagamento. |
 | Sistema: Il sistema attiva un nuovo abbonamento nel database centrale e mostra un messaggio di conferma sulla pagina. Successivamente invia ad Alessio un’e-mail di conferma dell’avvenuto rinnovo del suo abbonamento “Sala pesi – Semestrale”. |
@@ -413,7 +407,7 @@ Gli scenari descrivono istanze concrete e contestualizzate di interazione tra gl
 | Flusso degli Eventi |
 | Attori: Luca avvicina la tessera al lettore del varco. |
 | Sistema: Il sistema riconosce l’utente: l’abbonamento è attivo, ma il certificato medico è scaduto da tre giorni. |
-| Sistema: Il sistema registra l’evento con esito negativo, e il motivo del rifiuto, lascia il tornello bloccato e mostra il messaggio “Certificato medico scaduto: rivolgersi alla segreteria”. |
+| Sistema: Il sistema registra l’evento con esito negativo e il motivo del rifiuto, lascia il tornello bloccato e mostra il messaggio “Certificato medico scaduto: rivolgersi alla segreteria”. |
 | Attori: Luca si rivolge al desk. |
 | Attori: Federica accede alla pagina per registrare il nuovo certificato dell’iscritto. |
 | Sistema: Il sistema mostra una pagina con i campi da compilare (Scadenza, Dottore che ha erogato il certificato) e il caricamento del file del certificato. |
@@ -461,11 +455,11 @@ Gli scenari descrivono istanze concrete e contestualizzate di interazione tra gl
 | --- |
 | Attori Coinvolti: Gennaro (Personal Trainer), Alberto (cliente già iscritto) |
 | Flusso degli Eventi |
-| Attori: Gennaro decide di caricare la scheda di allenamento per il suo cliente Alberto, prima di tutto prova ad accedere alla sua area personale |
-| Sistema: Il sistema stampa la pagina di autenticazione che richiede email e password |
+| Attori: Gennaro decide di caricare la scheda di allenamento per il suo cliente Alberto: per prima cosa prova ad accedere alla sua area personale |
+| Sistema: Il sistema mostra la pagina di autenticazione che richiede email e password |
 | Attori: Gennaro inserisce la sua email (gennaro@lavoro.it) e password (disco150.5Kg) |
 | Sistema: Il sistema verifica la correttezza dei dati corrispondenti a un profilo univoco nel database e porta Gennaro alla pagina personale |
-| Attori: Gennaro va in gestisci schede e crea la scheda per Alberto, inserendo il codice fiscale di Alberto (“VRDLRT99A01F839V”) e gli esercizi da svolgere con il numero di ripetizioni (3 serie di 5 squat recupero 30 secondi, 2 serie 10 push up recupero 15 secondi, …) |
+| Attori: Gennaro va nella sezione “Gestisci schede” e crea la scheda per Alberto, inserendo il codice fiscale di Alberto (“VRDLRT99A01F839V”) e gli esercizi da svolgere con il numero di ripetizioni (3 serie di 5 squat recupero 30 secondi, 2 serie 10 push up recupero 15 secondi, …) |
 | Sistema: Il sistema registra nel database la scheda di allenamento e la collega al profilo di Alberto |
 
 | Nome Scenario: SC_SA_2 Consultazione della scheda e dell’esecuzione degli esercizi da parte dell'utente. |
@@ -473,16 +467,16 @@ Gli scenari descrivono istanze concrete e contestualizzate di interazione tra gl
 | Attori Coinvolti: Alberto (cliente già iscritto) |
 | Flusso degli Eventi |
 | Attori: Alberto deve allenarsi in sala pesi e prova ad accedere alla sua area personale |
-| Sistema: Il sistema stampa la pagina di autenticazione che richiede email e password |
+| Sistema: Il sistema mostra la pagina di autenticazione che richiede email e password |
 | Attori: Alberto inserisce la sua email (albertone@libero.it) e la password (Mond0palestra) |
 | Sistema: Il sistema verifica la correttezza dei dati corrispondenti a un profilo univoco nel database e porta Alberto alla pagina personale |
 | Attori: Alberto richiede di vedere la sua scheda di allenamento |
-| Sistema: Il sistema disegna la scheda d’allenamento a lui assegnata, caricandola dal database centrale |
-| Attori: Alberto si allena seguendo gli esercizi:<br>3 serie di 5 squat, riposo 30 secondi<br>2 serie di 10 push up, riposo 15 secondi<br>…<br>facendo pause tra una serie e un altra |
+| Sistema: Il sistema mostra la scheda d’allenamento a lui assegnata, caricandola dal database centrale |
+| Attori: Alberto si allena seguendo gli esercizi:<br>3 serie di 5 squat, riposo 30 secondi<br>2 serie di 10 push up, riposo 15 secondi<br>…<br>facendo pause tra una serie e l'altra |
 
 #### 3.4.2 Modello dei Casi d’Uso
 
-Il modello dei casi d'uso formalizza le interazioni tra gli attori esterni e il sistema SmartFit, astraendo le funzionalità operative descritte nei requisiti. In conformità con i vincoli di analisi concordati, vengono dettagliati i casi d'uso relativi alle funzionalità 'core' dei quattro moduli operativi, specificandone flussi principali, flussi alternativi di gestione anomalie e requisiti speciali.
+Il modello dei casi d'uso descrive le interazioni tra gli attori esterni e SmartFit, a partire dalle funzionalità indicate nei requisiti. Come concordato per l'analisi, descriviamo nel dettaglio i casi d'uso delle funzionalità principali dei quattro moduli operativi, con il flusso principale, i flussi alternativi per la gestione delle anomalie e i requisiti speciali.
 
 UCD_GAC: casi d'uso dell'area Gestione Anagrafica, Abbonamenti e Certificati
 
@@ -506,7 +500,7 @@ UCD_GAC: casi d'uso dell'area Gestione Anagrafica, Abbonamenti e Certificati
 |  |  |  |
 |  |  |  |
 | Flussi Alternativi |  |  |
-| 4a (Utente già registrato): Il codice fiscale inserito è già presente nel database; il sistema blocca la creazione duplicata e propone di aprire il profilo esistente.<br>4b (Dati anagrafici mancanti o non conformi): Il sistema evidenzia i campi errati o incompleti (es. formato codice fiscale non valido) e ne richiede la correzione prima di proseguire.<br>4c (Certificato medico mancante o scaduto): Il sistema completa l’iscrizione e l’attivazione dell’abbonamento e avvisa l'addetto che, seppur l'iscrizione e l'attivazione dell'abbonamento sono andati a buon fine, l'utente non potrà accedere al tornello finché non verrà caricato un certificato medico valido.<br>6a (Errore invio email di riepilogo): L'abbonamento viene salvato correttamente nel database, ma il servizio di invio email fallisce; il sistema registra l'abbonamento come attivo e notifica all'addetto che l'invio dell'email non è riuscito (proponendo un nuovo invio). |  |  |
+| 4a (Utente già registrato): Il codice fiscale inserito è già presente nel database; il sistema blocca la creazione duplicata e propone di aprire il profilo esistente.<br>4b (Dati anagrafici mancanti o non conformi): Il sistema evidenzia i campi errati o incompleti (es. formato codice fiscale non valido) e ne richiede la correzione prima di proseguire.<br>4c (Certificato medico mancante o scaduto): Il sistema completa l’iscrizione e l’attivazione dell’abbonamento e avvisa l'addetto che, anche se l'iscrizione e l'attivazione dell'abbonamento sono andate a buon fine, l'utente non potrà accedere al tornello finché non verrà caricato un certificato medico valido.<br>6a (Errore invio email di riepilogo): L'abbonamento viene salvato correttamente nel database, ma il servizio di invio email fallisce; il sistema registra l'abbonamento come attivo e notifica all'addetto che l'invio dell'email non è riuscito (proponendo un nuovo invio). |  |  |
 |  |  |  |
 |  |  |  |
 |  |  |  |
@@ -529,7 +523,7 @@ UCD_PC: casi d'uso dell'area Prenotazione Corsi
 | Descrizione: Questo use case specifica le modalità di iscrizione ai corsi e il funzionamento della lista d’attesa |  |  |
 | Attori Primari: Utente Iscritto: vuole prenotare un posto a un corso di gruppo |  |  |
 | Attori Secondari: Nessuno. |  |  |
-| Entry Condition: Questo caso d’uso inizia quando l’Utente Iscritto è autenticato, possiede un abbonamento attivo e che include l’accesso ai corsi e nel calendario settimanale è presente almeno una sessione di corso. |  |  |
+| Entry Condition: Questo caso d’uso inizia quando l’Utente Iscritto è autenticato, possiede un abbonamento attivo che include l’accesso ai corsi e nel calendario settimanale è presente almeno una sessione di corso. |  |  |
 | Flusso Principale |  |  |
 | 1. L’Utente accede alla sezione “Calendario corsi”.<br>2. Il sistema mostra il calendario settimanale con orari, istruttori assegnati e posti ancora disponibili in tempo reale.<br>3. L’Utente seleziona una sessione di corso.<br>4. Il sistema mostra i dettagli della sessione e il pulsante “Prenota”.<br>5. L’Utente preme “Prenota”.<br>6. Il sistema mostra un riepilogo della sessione e chiede conferma.<br>7. L’Utente conferma la prenotazione.<br>8. Il sistema verifica che la capienza massima non sia stata raggiunta e che l’utente non abbia già una prenotazione per la stessa sessione, registra la prenotazione, aggiorna il numero di posti disponibili, mostra la conferma a video e invia all’utente un’e-mail di riepilogo. |  |  |
 | Flussi Alternativi |  |  |
@@ -564,7 +558,7 @@ UCD_SA: casi d'uso dell'area Schede di Allenamento
 | Exit Condition - On failure: Questo caso d’uso termina quando la scheda non viene salvata (dati non corretti, sessione scaduta non rinnovata o timeout) e il trainer viene informato del motivo. |  |  |
 | Rilevanza/User Priority: Alta |  |  |
 | Frequenza stimata: Alcune volte al giorno per ogni istruttore. |  |  |
-| Requisiti speciali: In base al requisito RNF_U_2 il sistema dovrà di fatto evidenziare errori nella compilazione della scheda di allenamento. In base al requisito RNF_P_2 il sistema deve garantire che la richiesta di creazione della scheda d’allenamento venga soddisfatta in un tempo massimo di 2 secondi. |  |  |
+| Requisiti speciali: In base al requisito RNF_U_2 il sistema dovrà evidenziare gli errori nella compilazione della scheda di allenamento. In base al requisito RNF_P_2 il sistema deve garantire che la richiesta di creazione della scheda d’allenamento venga soddisfatta in un tempo massimo di 2 secondi. |  |  |
 
 UCD_CA: casi d'uso dell'area Controllo Accessi
 
@@ -592,7 +586,7 @@ UCD_CA: casi d'uso dell'area Controllo Accessi
 
 #### 3.4.3 Modello ad Oggetti
 
-La presente sezione descrive il modello ad oggetti di analisi del sistema proposto, formalizzandone la struttura statica e le relazioni concettuali. L'identificazione degli oggetti è stata effettuata mediante l'euristica di Abbott, distinguendo gli elementi secondo la classificazione Boundary-Control-Entity (BCE): le Entity per la persistenza dei dati, i Boundary per l'interazione con gli attori e i Control per il coordinamento della logica di business. Di seguito sono riportati l'Entity Class Diagram complessivo del sistema e le tabelle analitiche degli oggetti coinvolti nei casi d'uso principali.
+Questa sezione descrive il modello ad oggetti di analisi del sistema proposto, cioè la sua struttura statica e le relazioni tra i concetti. Abbiamo individuato gli oggetti con l'euristica di Abbott e li abbiamo classificati secondo Boundary-Control-Entity (BCE): le Entity conservano i dati, i Boundary gestiscono l'interazione con gli attori e i Control coordinano la logica di business. Seguono l'Entity Class Diagram complessivo del sistema e le tabelle degli oggetti coinvolti nei casi d'uso principali.
 
 Entity Class Diagram:
 
@@ -666,7 +660,7 @@ Sequence Diagram SD_CA_1: Validare Ingresso al Tornello (UC_CA_1)
 
 *[Figura: vedere il documento .docx]*
 
-Il sequence diagram descrive l'interazione tra gli oggetti BCE durante la validazione dell'accesso al varco. L'utente iscritto avvicina la credenziale al LettoreVarcoBoundary, che crea il ValidazioneAccessoControl e gli inoltra il codice letto. Il control identifica l'iscritto associato alla credenziale; se lo trova (frammento opt), interroga l'entity UtenteIscritto, che a sua volta verifica lo stato dell'Abbonamento e la validità del CertificatoMedico. Entrambe le condizioni vengono sempre controllate, così il messaggio di rifiuto può riportare tutti i motivi. Il control registra poi il transito creando un oggetto TransitoVarco, in ogni caso, in modo da garantire l'audit trail (RF_CA_3). Nel frammento alt, se l'iscritto esiste e le due condizioni sono soddisfatte, il control comanda lo sblocco al SistemaTornelloBoundary, mostra il messaggio di benvenuto e attende il passaggio. Se il passaggio avviene entro il timeout, il tornello viene richiuso; altrimenti viene bloccato e l'utente riceve un avviso di mancato passaggio. In tutti gli altri casi (credenziale non riconosciuta, abbonamento non attivo, certificato scaduto: flussi 4a, 5a, 6a) il tornello resta bloccato e viene mostrato il motivo del rifiuto. Il control viene distrutto al termine del caso d'uso.
+Il sequence diagram descrive l'interazione tra gli oggetti BCE durante la validazione dell'accesso al varco. L'utente iscritto avvicina la credenziale al LettoreVarcoBoundary, che crea il ValidazioneAccessoControl e gli inoltra il codice letto. Il control identifica l'iscritto associato alla credenziale; se lo trova (frammento opt), interroga l'entity UtenteIscritto, che a sua volta verifica lo stato dell'Abbonamento e la validità del CertificatoMedico. Entrambe le condizioni vengono sempre controllate, così il messaggio di rifiuto può riportare tutti i motivi. Poi, in ogni caso, il control registra il transito creando un oggetto TransitoVarco, così l'audit trail è completo (RF_CA_3). Nel frammento alt, se l'iscritto esiste e le due condizioni sono soddisfatte, il control comanda lo sblocco al SistemaTornelloBoundary, mostra il messaggio di benvenuto e attende il passaggio. Se il passaggio avviene entro il timeout, il tornello viene richiuso; altrimenti viene bloccato e l'utente riceve un avviso di mancato passaggio. In tutti gli altri casi (credenziale non riconosciuta, abbonamento non attivo, certificato scaduto: flussi 4a, 5a, 6a) il tornello resta bloccato e viene mostrato il motivo del rifiuto. Il control viene distrutto al termine del caso d'uso.
 
 Sequence Diagram SD_PC_1: Prenotare Corso e Gestire Lista d'Attesa (UC_PC_1)
 
@@ -678,7 +672,7 @@ L'utente apre il calendario settimanale e seleziona una sessione. Il control chi
 
 Sessione con posti liberi. L'utente preme «Prenota» e conferma. Prima di registrare la prenotazione il control verifica che l'utente non sia già prenotato alla stessa sessione, che il corso non si sovrapponga a un'altra sua prenotazione (siSovrapponeA()) e che i posti non siano finiti nel frattempo. Il frammento alt interno gestisce i flussi alternativi del caso d'uso. Nell'ultimo caso l'utente riceve un messaggio di errore e gli viene proposta la lista d'attesa. Se tutti i controlli vanno a buon fine, il control crea la Prenotazione e l'utente riceve la conferma a video e un'e-mail di riepilogo.
 
-Sessione al completo: Il sistema propone l'iscrizione alla lista d'attesa. Dopo la conferma dell'utente, il control verifica che l'utente non sia già in coda, crea l'IscrizioneListaAttesa con la posizione assegnata e comunica la posizione a video e via e-mail.
+Sessione al completo. Il sistema propone l'iscrizione alla lista d'attesa. Dopo la conferma dell'utente, il control verifica che l'utente non sia già in coda, crea l'IscrizioneListaAttesa con la posizione assegnata e comunica la posizione a video e via e-mail.
 
 Al termine dell'operazione il control viene distrutto. Il numero di posti disponibili non è aggiornato da un messaggio esplicito perché è un attributo derivato di SessioneCorso, calcolato dalle prenotazioni esistenti.
 
@@ -766,25 +760,25 @@ Il registro mostra all'addetto gli ingressi rilevati dai tornelli, dal più rece
 
 ## 4. Glossario
 
-Il presente glossario raccoglie, definisce e disambigua le sigle, i termini tecnici e i concetti cardine del dominio applicativo fitness impiegati all'interno del documento.
+Il glossario raccoglie e definisce, per evitare ambiguità, le sigle, i termini tecnici e i concetti principali del dominio fitness usati nel documento.
 
 | Termine Concettuale | Definizione e Contesto di Dominio |
 | --- | --- |
 | Piattaforma | Base software o hardware su cui sono sviluppate ed eseguite le applicazioni web e mobile del sistema SmartFit. |
 | Account | Rappresentazione dell’utente in formato digitale all'interno del sistema, associata a credenziali univoche di autenticazione. |
-| Mock-up | Una rappresentazione visuale della User Interface, utile al committente per comprendere come il prodotto sarà fruibile dall’utente finale. |
+| Mock-up | Rappresentazione visiva della User Interface, utile al committente per comprendere come il prodotto sarà fruibile dall’utente finale. |
 | Codice Fiscale | Sequenza alfanumerica standard di 16 caratteri utilizzata per identificare in modo univoco una persona fisica all'interno del sistema. |
-| Iscritto (Tesserato / Atleta) | Un Iscritto è un cliente registrato presso il centro fitness che usufruisce della sala pesi, dei corsi collettivi e delle schede di allenamento. |
-| Addetto alla Segreteria | Un Addetto alla Segreteria è un impiegato amministrativo della palestra che si occupa di gestire le anagrafiche degli iscritti, gli abbonamenti e i certificati medici. |
-| Personal Trainer (Istruttore) | Un Personal Trainer è un membro dello staff tecnico che si occupa di gestire il catalogo degli esercizi, comporre le schede di allenamento e tenere i corsi di gruppo. |
-| Tornello (Varco d'Accesso) | Il Tornello è una barriera fisica automatizzata posta all'ingresso della struttura che regola il passaggio degli utenti, sbloccandosi solo previa verifica dei requisiti d'accesso. |
-| Abbonamento | Un Abbonamento è un piano contrattuale sottoscritto da un iscritto (mensile, trimestrale, semestrale o annuale) che abilita la fruizione dei servizi della palestra per un periodo definito. |
+| Iscritto (Tesserato / Atleta) | Cliente registrato presso il centro fitness che usufruisce della sala pesi, dei corsi collettivi e delle schede di allenamento. |
+| Addetto alla Segreteria | Impiegato amministrativo della palestra che si occupa di gestire le anagrafiche degli iscritti, gli abbonamenti e i certificati medici. |
+| Personal Trainer (Istruttore) | Membro dello staff tecnico che si occupa di gestire il catalogo degli esercizi, comporre le schede di allenamento e tenere i corsi di gruppo. |
+| Tornello (Varco d'Accesso) | Barriera fisica automatizzata posta all'ingresso della struttura che regola il passaggio degli utenti, sbloccandosi solo previa verifica dei requisiti d'accesso. |
+| Abbonamento | Piano contrattuale sottoscritto da un iscritto (mensile, trimestrale, semestrale o annuale) che abilita la fruizione dei servizi della palestra per un periodo definito. |
 | Certificato Medico | Documento sanitario rilasciato da un medico abilitato che attesta l'idoneità fisica (agonistica o non agonistica) dell'iscritto alla pratica sportiva. |
-| Corso di Gruppo (Corso Collettivo) | Un Corso di Gruppo è un'attività sportiva collettiva (es. Pilates, Spinning) svolta in una specifica fascia oraria sotto la guida di un istruttore e soggetta a un limite massimo di posti. |
+| Corso di Gruppo (Corso Collettivo) | Attività sportiva collettiva (es. Pilates, Spinning) svolta in una specifica fascia oraria sotto la guida di un istruttore e soggetta a un limite massimo di posti. |
 | Sessione di Corso | Singola lezione di un corso di gruppo programmata a calendario, con data, orario, sala, istruttore e capienza massima. |
 | Disdetta | Annullamento, da parte dell’iscritto, di una prenotazione a una sessione di corso, che libera il posto per il primo utente in lista d’attesa. |
-| Lista d'Attesa | Una Lista d'Attesa è una coda ordinata cronologicamente in cui vengono inseriti gli iscritti che richiedono di partecipare a un corso di gruppo i cui posti disponibili risultano esauriti. |
-| Scheda di Allenamento | Una Scheda di Allenamento è un programma tecnico personalizzato creato da un Personal Trainer per un iscritto, contenente gli esercizi da svolgere e i relativi parametri di esecuzione. |
+| Lista d'Attesa | Coda ordinata cronologicamente in cui vengono inseriti gli iscritti che richiedono di partecipare a un corso di gruppo i cui posti disponibili risultano esauriti. |
+| Scheda di Allenamento | Programma tecnico personalizzato creato da un Personal Trainer per un iscritto, contenente gli esercizi da svolgere e i relativi parametri di esecuzione. |
 | Catalogo Esercizi | Archivio degli esercizi gestito dagli istruttori, da cui vengono scelti gli esercizi inseriti nelle schede di allenamento. |
 | Serie e Ripetizioni | Nel contesto dell'allenamento fisico, una ripetizione indica la singola esecuzione completa di un esercizio, mentre una serie è una sequenza consecutiva di ripetizioni seguita da un tempo di recupero. |
 | Credenziale | Identificativo univoco (tessera, codice o scansione) associato a un iscritto e presentato al lettore del varco per richiedere l’accesso. |

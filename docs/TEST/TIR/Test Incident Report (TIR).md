@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.2 |
+| Versione Documento | 0.3 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -16,6 +16,7 @@ Software Engineering Project Specification
 | --- | --- | --- | --- |
 | 10/12/2026 | 0.1 | Prima stesura: esecuzione completa della suite del 10/12/2026, prove di carico con k6 e incidenti emersi durante lo sviluppo. | Team SmartFit |
 | 15/12/2026 | 0.2 | Esecuzioni E7 (backup e ripristino, RNF_S_2) ed E8 (disponibilità con guasto, RNF_A_1); casi TC_BK, TC_DS e TC_US nella sezione 6.6. | Team SmartFit |
+| 15/12/2026 | 0.3 | TI_2 chiuso: apertura anticipata delle connessioni all'avvio del server e riesecuzioni E9 – E11. | Team SmartFit |
 
 ## Membri del team
 
@@ -78,7 +79,7 @@ Gli stessi test di unità e di integrazione girano anche su GitHub Actions a ogn
 
 ## 5. Esecuzioni
 
-Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se un test rileva un malfunzionamento lasciamo finire la suite, analizziamo e correggiamo il problema e poi rieseguiamo l'intera suite come regressione. Le esecuzioni da E1 a E6 sono del 10/12/2026, E7 ed E8 del 15/12/2026.
+Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se un test rileva un malfunzionamento lasciamo finire la suite, analizziamo e correggiamo il problema e poi rieseguiamo l'intera suite come regressione. Le esecuzioni da E1 a E6 sono del 10/12/2026, quelle da E7 a E11 del 15/12/2026.
 
 | Esecuzione | Livello | Comando | Test eseguiti | Malfunzionamenti |
 | --- | --- | --- | --- | --- |
@@ -90,6 +91,9 @@ Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se 
 | E6 | Carico, prenotazioni | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
 | E7 | Backup e ripristino | npm run test:backup; test di unità di backup.test | 13 (10 di unità, 3 di ripristino) | 0 |
 | E8 | Disponibilità | k6 run disponibilita.js, con crash del server dopo 10 minuti | 901 controlli in 30 minuti, 30.311 richieste | 0 |
+| E9 | Carico, prenotazioni, subito dopo l'avvio del server | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
+| E10 | Carico, prenotazioni, subito dopo l'avvio del server | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
+| E11 | Carico, prenotazioni, subito dopo l'avvio del server | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
 
 In E2 Playwright riporta anche 64 test saltati. Non sono test falliti: ogni file di test gira solo sul profilo del dispositivo a cui è destinato (per esempio i test della segreteria solo su desktop e quelli della prenotazione solo su smartphone), per cui ogni test compare una volta come eseguito e una come saltato sull'altro profilo.
 
@@ -101,6 +105,9 @@ I risultati delle prove di carico sono i seguenti. Per il varco la soglia è il 
 | E4 | 0 su 10.486 | 10.486 su 10.486 | 0,46 s | rispettata | — |
 | E5 | 0 su 200 | 200 su 200 | 1,71 s | rispettata | 20 prenotazioni su 20 posti, capienza rispettata |
 | E6 | 0 su 200 | 200 su 200 | 1,66 s | rispettata | 20 prenotazioni su 20 posti, capienza rispettata |
+| E9 | 0 su 200 | 200 su 200 | 1,24 s | rispettata | 20 prenotazioni su 20 posti, capienza rispettata |
+| E10 | 0 su 200 | 200 su 200 | 1,20 s | rispettata | 20 prenotazioni su 20 posti, capienza rispettata |
+| E11 | 0 su 200 | 200 su 200 | 1,16 s | rispettata | 20 prenotazioni su 20 posti, capienza rispettata |
 
 In E8 la soglia è che almeno il 99% dei controlli della sonda trovi il sistema disponibile: varco con SBLOCCA entro 1 secondo, calendario della web app e pagina di accesso entro 2 secondi. Il crash è stato provocato alle 10:07:14 e il server rispondeva di nuovo alle 10:07:16, dopo 2,1 secondi.
 
@@ -228,14 +235,14 @@ Responsabile: Mirko Cirillo. Requisiti: RNF_S_2, RNF_A_1, RNF_U_1, DG_GAC_2, DG_
 | Campo | Descrizione |
 | --- | --- |
 | Data | 10/12/2026 |
-| Rilevato da | Prove di carico sulle prenotazioni: tre prove durante lo sviluppo, fatte come per TI_1 con uno script Node.js che ripete le richieste di prenotazioni.js, e poi E3, E5 ed E6 con k6 |
+| Rilevato da | Prove di carico sulle prenotazioni: tre prove durante lo sviluppo, fatte come per TI_1 con uno script Node.js che ripete le richieste di prenotazioni.js, e poi E3, E5 ed E6 con k6. Il 15/12/2026, prima della correzione, l'abbiamo riprodotto: 2,13 secondi nella prima prova dopo l'avvio, poi 1,50 e 1,33 secondi |
 | Requisiti | DG_PC_2, DG_PC_3, RNF_P_3, RF_PC_2, RF_PC_4, UC_PC_1 |
 | Esito atteso | Con 100 conferme contemporanee per una sessione da 20 posti, 99° percentile della conferma sotto 2 secondi, nessuna richiesta persa e capienza rispettata |
 | Esito ottenuto | Capienza sempre rispettata e nessuna richiesta persa. Il 99° percentile è stato di 1,77, 1,96 e 2,15 secondi nelle prove durante lo sviluppo e di 2,22, 1,71 e 1,66 secondi in E3, E5 ed E6. E3, la prima prova dopo l'avvio del server, ha superato la soglia. |
-| Analisi | Per rispettare DG_PC_1 la transazione di prenotazione blocca la riga della sessione, per cui le conferme sulla stessa sessione vengono eseguite una alla volta. Con 100 richieste insieme sulla stessa sessione le ultime aspettano tutte le precedenti, ed è questa attesa a portare il 99° percentile vicino ai 2 secondi. Il comportamento è quello previsto dal trade-off DG_PC_1 vs DG_PC_2 dell'SDD. |
-| Intervento | Abbiamo valutato una modifica che risponde subito a chi trova la sessione già piena, ma il team ha deciso di non introdurla: la correttezza delle prenotazioni non è mai stata in discussione e le prove dopo la prima restano sotto la soglia. I risultati misurati sono riportati in DG_PC_2 dell'SDD. |
-| Riesecuzione | E5 ed E6 sotto la soglia; TC_PC_1 – TC_PC_8, compreso TC_PC_7 sulla conferma contemporanea dell'ultimo posto, senza malfunzionamenti in E2. |
-| Stato | Aperto, accettato dal team. Da ripetere prima della consegna. |
+| Analisi | Per rispettare DG_PC_1 la transazione di prenotazione blocca la riga della sessione, per cui le conferme sulla stessa sessione vengono eseguite una alla volta. Con 100 richieste insieme sulla stessa sessione le ultime aspettano tutte le precedenti, come previsto dal trade-off DG_PC_1 vs DG_PC_2 dell'SDD. La soglia però era superata solo nella prima prova dopo l'avvio del server. Il 15/12/2026 abbiamo visto che bastava mandare al server appena avviato 20 richieste contemporanee qualsiasi per far scendere la prima prova a 1,67 secondi, mentre una sola richiesta non cambiava nulla: il tempo in più lo costava l'apertura delle connessioni al database, che dopo un avvio ogni richiesta doveva fare per conto suo, in mezzo al picco. |
+| Intervento | All'avvio il server apre subito le 10 connessioni del pool (preparaConnessioni in storage/client.ts, chiamata da instrumentation.ts), come descritto nella sezione 3.7 dell'SDD; aggiunto il test di integrazione connessioni.test. La transazione con il blocco della sessione non cambia, quindi DG_PC_1 resta garantito. Aggiornati SDD (DG_PC_2, 3.7) e Test Summary Report. |
+| Riesecuzione | E9, E10 ed E11, ciascuna subito dopo un nuovo avvio del server: 99° percentile di 1,24, 1,20 e 1,16 secondi, nessuna richiesta fallita e capienza rispettata. La suite di unità e di integrazione non rileva malfunzionamenti. |
+| Stato | Chiuso |
 
 ### TI_3 Test dei dati di prova fallito dopo le prove di carico
 

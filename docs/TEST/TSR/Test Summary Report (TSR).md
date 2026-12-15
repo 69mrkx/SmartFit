@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.2 |
+| Versione Documento | 0.3 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -16,6 +16,7 @@ Software Engineering Project Specification
 | --- | --- | --- | --- |
 | 10/12/2026 | 0.1 | Prima stesura, sulle esecuzioni del 10/12/2026 riportate nel Test Incident Report 0.1. | Team SmartFit |
 | 15/12/2026 | 0.2 | Verifiche di RNF_S_2 e RNF_A_1 (esecuzioni E7 ed E8) e pianificazione dell'usability test di RNF_U_1, nella nuova sezione 6; sezioni successive rinumerate. | Team SmartFit |
+| 15/12/2026 | 0.3 | Chiusura di TI_2 con le prove di carico E9 – E11. | Team SmartFit |
 
 ## Membri del team
 
@@ -56,7 +57,7 @@ Relazione con il Test Plan. Il Test Summary Report fa riferimento alle attività
 
 Relazione con il Test Case Specification. Il Test Summary Report contiene il sunto dell'esecuzione dei casi di test di sistema e di unità specificati nel Test Case Specification.
 
-Relazione con il Test Incident Report. Il Test Summary Report contiene il sunto delle esecuzioni (E1 – E8) e degli incidenti (TI_1 – TI_3) descritti nel Test Incident Report, a cui rimandiamo per i dettagli.
+Relazione con il Test Incident Report. Il Test Summary Report contiene il sunto delle esecuzioni (E1 – E11) e degli incidenti (TI_1 – TI_3) descritti nel Test Incident Report, a cui rimandiamo per i dettagli.
 
 ## 3. Testing di unità e di integrazione
 
@@ -125,8 +126,9 @@ Le prove di carico di DG_CA_1 e DG_PC_2 sono state eseguite con k6 sulla build d
 | Prenotazioni (E3) | DG_PC_2, DG_PC_3, RNF_P_3 | 100 conferme contemporanee su 20 posti | 99° percentile della conferma sotto 2 s | 2,22 s, nessuna richiesta fallita, capienza rispettata |
 | Prenotazioni (E5) | DG_PC_2, DG_PC_3, RNF_P_3 | 100 conferme contemporanee su 20 posti | 99° percentile della conferma sotto 2 s | 1,71 s, nessuna richiesta fallita, capienza rispettata |
 | Prenotazioni (E6) | DG_PC_2, DG_PC_3, RNF_P_3 | 100 conferme contemporanee su 20 posti | 99° percentile della conferma sotto 2 s | 1,66 s, nessuna richiesta fallita, capienza rispettata |
+| Prenotazioni (E9 – E11), ciascuna subito dopo l'avvio | DG_PC_2, DG_PC_3, RNF_P_3 | 100 conferme contemporanee su 20 posti | 99° percentile della conferma sotto 2 s | 1,24, 1,20 e 1,16 s, nessuna richiesta fallita, capienza rispettata |
 
-Il varco resta ampiamente sotto il secondo dopo la correzione di TI_1. Le prenotazioni non perdono richieste e non superano mai la capienza, ma restano vicine ai 2 secondi e la prima prova dopo l'avvio del server li ha superati (TI_2).
+Il varco resta ampiamente sotto il secondo dopo la correzione di TI_1. Le prenotazioni non perdono richieste e non superano mai la capienza. Nelle prime prove restavano vicine ai 2 secondi e la prima dopo l'avvio del server li superava (TI_2), perché le richieste del picco dovevano aprire le connessioni al database. Da quando il server le apre all'avvio, anche la prima prova resta intorno a 1,2 secondi.
 
 ## 6. Requisiti non funzionali: backup, disponibilità e usabilità
 
@@ -149,10 +151,10 @@ L'usability test richiede persone esterne al team, per cui non lo abbiamo ancora
 | Incidente | Descrizione | Requisiti | Stato |
 | --- | --- | --- | --- |
 | TI_1 | Varco lento con la verifica Argon2 della chiave del dispositivo: 99° percentile di circa 3,5 s. Chiave salvata come hash SHA-256, ora 0,46 s. | DG_CA_1, RNF_P_1 | Risolto |
-| TI_2 | Conferme delle prenotazioni al limite dei 2 secondi, per l'attesa sul blocco della sessione richiesto da DG_PC_1; superata la soglia nella prima prova dopo l'avvio del server. | DG_PC_2, DG_PC_3, RNF_P_3 | Non risolto, accettato dal team |
+| TI_2 | Conferme delle prenotazioni al limite dei 2 secondi; superata la soglia nella prima prova dopo l'avvio del server, per l'apertura delle connessioni al database durante il picco. Connessioni aperte all'avvio, ora 1,16 – 1,24 s. | DG_PC_2, DG_PC_3, RNF_P_3 | Risolto |
 | TI_3 | Test dei dati di prova fallito perché la base dati conteneva ancora gli iscritti delle prove di carico. Errore dell'ambiente, non del sistema. | Ambiente di test | Risolto |
 
-Per TI_2 il team ha valutato una modifica che risponde subito a chi trova la sessione già piena e ha deciso di non introdurla: la correttezza delle prenotazioni, che DG_PC_1 mette prima dei tempi di risposta, non è mai stata in discussione. Ripeteremo la prova prima della consegna e, se il 99° percentile superasse di nuovo i 2 secondi a server già avviato, riapriremo la decisione.
+Per TI_2 avevamo valutato una modifica che risponde subito a chi trova la sessione già piena, senza introdurla, perché la correttezza delle prenotazioni (DG_PC_1) viene prima dei tempi di risposta. Ripetendo la prova abbiamo trovato la vera causa del superamento, l'apertura delle connessioni al database durante il primo picco dopo l'avvio, e l'abbiamo corretta senza toccare il blocco della sessione. Tutti gli incidenti sono chiusi.
 
 ## 8. Valutazione delle tecniche adottate
 
@@ -176,4 +178,4 @@ Usability test. Con sei partecipanti il campione è piccolo e scelto tra conosce
 
 Il Test Plan considera completo il testing quando tutti i casi di test della sua sezione 9 sono stati eseguiti senza malfunzionamenti aperti, quando la branch coverage dell'Application Logic è almeno del 75% e quando l'intera suite viene rieseguita come regressione a ogni modifica.
 
-Tutti i 43 casi di test di sistema e i 32 casi di test di unità del Test Case Specification sono stati eseguiti e nessuno ha rilevato malfunzionamenti. La branch coverage dell'Application Logic è del 95,6%. La suite di unità e di integrazione viene rieseguita a ogni pull request da GitHub Actions, e quella di sistema l'abbiamo rieseguita per intero dopo l'ultima modifica (pull request 8). Le prove di RNF_S_2 e RNF_A_1 (E7, E8) non hanno rilevato malfunzionamenti, mentre l'usability test di RNF_U_1 non è ancora stato eseguito (sezione 6): finché mancano TC_US_1 – TC_US_3, che ora fanno parte della sezione 9 del Test Plan, il primo criterio non è soddisfatto del tutto. L'unico incidente aperto, TI_2, riguarda il tempo di risposta delle prenotazioni sotto carico e non un caso della sezione 9 del Test Plan; lo abbiamo accettato come descritto nella sezione 7.
+Tutti i 43 casi di test di sistema e i 32 casi di test di unità del Test Case Specification sono stati eseguiti e nessuno ha rilevato malfunzionamenti. La branch coverage dell'Application Logic è del 95,6%. La suite di unità e di integrazione viene rieseguita a ogni pull request da GitHub Actions, e quella di sistema l'abbiamo rieseguita per intero dopo l'ultima modifica (pull request 8). Le prove di RNF_S_2 e RNF_A_1 (E7, E8) non hanno rilevato malfunzionamenti, mentre l'usability test di RNF_U_1 non è ancora stato eseguito (sezione 6): finché mancano TC_US_1 – TC_US_3, che ora fanno parte della sezione 9 del Test Plan, il primo criterio non è soddisfatto del tutto. Non ci sono incidenti aperti: TI_2, sul tempo di risposta delle prenotazioni sotto carico, è stato chiuso con le esecuzioni E9 – E11 (sezione 7).

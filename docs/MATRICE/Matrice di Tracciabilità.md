@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.2 |
+| Versione Documento | 0.3 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -16,6 +16,7 @@ Software Engineering Project Specification
 | --- | --- | --- | --- |
 | 10/12/2026 | 0.1 | Prima stesura: requisiti funzionali e non funzionali collegati a scenari, casi d'uso, design goal, sottosistemi, classi, casi di test ed esiti del 10/12/2026. | Team SmartFit |
 | 15/12/2026 | 0.2 | RNF_S_2 e RNF_A_1 verificati con le prove TC_BK_1 – TC_BK_3 e TC_DS_1 (esecuzioni E7 ed E8); RNF_U_1 collegato all'usability test TC_US_1 – TC_US_3, ancora da eseguire. | Team SmartFit |
+| 15/12/2026 | 0.3 | Esiti di RNF_P_2 e RNF_P_3 aggiornati con la chiusura di TI_2 (esecuzioni E9 – E11). | Team SmartFit |
 
 ## Membri del team
 
@@ -56,7 +57,7 @@ System Design Document (versione 1.4). Da qui vengono i design goal (DG_) con i 
 
 Object Design Document. I nomi delle classi e dei metodi sono quelli delle interfacce dell'ODD, che coincidono con le classi del codice in src/logic.
 
-Test Plan, Test Case Specification, Test Incident Report e Test Summary Report. Gli identificativi TC_ (test di sistema e dei requisiti non funzionali) e UT_ (test di unità) sono quelli del Test Case Specification; le esecuzioni E1–E8 e gli incidenti TI_1–TI_3 sono quelli del Test Incident Report.
+Test Plan, Test Case Specification, Test Incident Report e Test Summary Report. Gli identificativi TC_ (test di sistema e dei requisiti non funzionali) e UT_ (test di unità) sono quelli del Test Case Specification; le esecuzioni E1–E11 e gli incidenti TI_1–TI_3 sono quelli del Test Incident Report.
 
 ## 3. Struttura della matrice
 
@@ -150,8 +151,8 @@ Un trattino indica che il requisito non ha elementi di quel tipo. Come nel Test 
 | RNF_U_2 Feedback e prevenzione errori | DG_GAC_3, DG_PC_4, DG_SA_2, DG_SA_3 | Validazione dei moduli prima dell'invio (schemi in logic/iscritti e logic/comune), messaggi del varco | TC_GAC_1 – TC_GAC_3, TC_GAC_5, TC_GAC_6, TC_GAC_8 – TC_GAC_10, TC_GAC_12; TC_SA_1, TC_SA_4 – TC_SA_8; TC_CA_3 – TC_CA_7; schemi.test (unità) | Nessun malfunzionamento (E1, E2) |
 | RNF_A_1 Disponibilità del servizio | DG_CA_2 | Deployment dell'SDD (3.3) e condizioni limite (3.7) | TC_DS_1: disponibilita (carico), sonda su varco, calendario e accesso per 30 minuti con crash e riavvio dell'Application Server | 99,9% dei controlli con il sistema disponibile in E8, server di nuovo disponibile 2,1 s dopo il crash; misura su 30 minuti, non sul mese di esercizio |
 | RNF_P_1 Tempo di risposta al varco | DG_CA_1 | ValidazioneAccessoControl con tempo massimo di 1 secondo, ChiaveDispositivo con SHA-256 | TC_CA_2, UT_CA_2; varco (carico, 100 dispositivi) | 99° percentile di 0,46 secondi in E4; TI_1 chiuso |
-| RNF_P_2 Tempo di risposta delle operazioni utente | DG_GAC_4, DG_PC_3, DG_SA_1 | GestioneIscritti, GestionePrenotazioni, GestioneSchede, Persistenza | prenotazioni (carico) sulla conferma della prenotazione; le altre operazioni non sono misurate sotto carico | 99° percentile di 2,22, 1,71 e 1,66 secondi in E3, E5, E6; TI_2 aperto, accettato dal team |
-| RNF_P_3 Throughput e concorrenza | DG_PC_2, DG_CA_1 | Blocco della riga della sessione (DG_PC_1) e transazioni di Persistenza (SDD 3.4) | TC_PC_7; prenotazioni.test, richieste concorrenti (integrazione); prenotazioni e varco (carico) | Nessuna transazione persa e capienza rispettata in E3 – E6; tempi come RNF_P_2 (TI_2) |
+| RNF_P_2 Tempo di risposta delle operazioni utente | DG_GAC_4, DG_PC_3, DG_SA_1 | GestioneIscritti, GestionePrenotazioni, GestioneSchede, Persistenza | prenotazioni (carico) sulla conferma della prenotazione; le altre operazioni non sono misurate sotto carico | 99° percentile di 2,22, 1,71 e 1,66 secondi in E3, E5, E6; dopo la correzione di TI_2 1,24, 1,20 e 1,16 secondi in E9 – E11, ciascuna subito dopo l'avvio; TI_2 chiuso |
+| RNF_P_3 Throughput e concorrenza | DG_PC_2, DG_CA_1 | Blocco della riga della sessione (DG_PC_1) e transazioni di Persistenza (SDD 3.4) | TC_PC_7; prenotazioni.test, richieste concorrenti (integrazione); prenotazioni e varco (carico) | Nessuna transazione persa e capienza rispettata in E3 – E11; tempi come RNF_P_2 |
 | RNF_S_1 Modularità ed estensibilità | DG_SA_4, DG_CA_4 | Sottosistemi dell'SDD (3.2) e package dell'ODD; regola di ESLint sulle dipendenze tra package | Lint a ogni pull request nella continuous integration; varco.test con due adapter del varco (integrazione) | Nessuna violazione; nessun malfunzionamento (E1) |
 | RNF_S_2 Backup e persistenza dati | DG_GAC_2 | Backup completo, incrementale e archiviazione dei WAL (SDD 3.4), realizzati dallo script src/scripts/backup.mjs da lanciare ogni settimana | TC_BK_1 – TC_BK_3: ripristino.test (backup), su un cluster PostgreSQL temporaneo; backup.test (unità) | Nessun malfunzionamento (E7) |
 | RNF_IM_1 Vincolo di interfaccia hardware | DG_CA_3, DG_CA_4 | InterfacciaVarco, unico modulo che comunica in HTTPS con i dispositivi; ChiaveDispositivo | TC_CA_1; ChiaveDispositivo.test (unità); varco.test, dispositivi non riconosciuti (integrazione). Test con il simulatore, non con dispositivi reali (Test Plan, 4) | Nessun malfunzionamento (E1, E2) |
@@ -165,4 +166,4 @@ Quattro requisiti funzionali non hanno un caso d'uso: RF_GAC_4, RF_PC_3, RF_PC_5
 
 Gli stessi quattro requisiti non hanno test progettati con il category partition, e RF_PC_1 compare solo nell'oracolo di TC_PC_6: come previsto nel Test Plan (4), sono coperti da test di unità, di integrazione e di sistema scritti senza test frame formali.
 
-RNF_S_2 e RNF_A_1 sono verificati dalle prove della sezione 5 del Test Case Specification: il backup con un ripristino completo su un cluster separato, la disponibilità con una prova di 30 minuti che comprende un crash del server. Per RNF_A_1 la misura sul mese di esercizio richiesta da DG_CA_2 resta da fare dopo il rilascio. RNF_U_1 è l'unico requisito non ancora verificato: l'usability test TC_US_1 – TC_US_3 richiede partecipanti esterni al team ed è pianificato entro il 18/12. L'unico incidente ancora aperto è TI_2, che riguarda RNF_P_2 e RNF_P_3 sulla conferma delle prenotazioni: la prova di carico va ripetuta prima della consegna.
+RNF_S_2 e RNF_A_1 sono verificati dalle prove della sezione 5 del Test Case Specification: il backup con un ripristino completo su un cluster separato, la disponibilità con una prova di 30 minuti che comprende un crash del server. Per RNF_A_1 la misura sul mese di esercizio richiesta da DG_CA_2 resta da fare dopo il rilascio. RNF_U_1 è l'unico requisito non ancora verificato: l'usability test TC_US_1 – TC_US_3 richiede partecipanti esterni al team ed è pianificato entro il 18/12. Non ci sono incidenti aperti: TI_2, su RNF_P_2 e RNF_P_3, è stato chiuso aprendo le connessioni al database all'avvio del server (E9 – E11).

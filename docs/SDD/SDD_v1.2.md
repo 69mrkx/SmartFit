@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 1.4 |
+| Versione Documento | 1.5 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -28,6 +28,7 @@ Software Engineering Project Specification
 | 07/12/2026 | 1.2 | Revisione del testo per renderlo più scorrevole (meno elenchi, grassetti e corsivi superflui); diagrammi di decomposizione (3.2) e di deployment (3.3) ridisegnati con la notazione delle slide del corso: sottosistemi come package, nodi 3D con componenti. | Team SmartFit |
 | 10/12/2026 | 1.3 | Allineamento al sistema implementato: nel capitolo 4 aggiunti i servizi introdotti durante l'implementazione, con l'eliminazione delle sessioni e la consultazione dei prenotati da parte del Personal Trainer (RF_PC_5); in 2.2 aggiornati InterfacciaPersonalTrainer, GestionePrenotazioni e Notifiche; in DG_SA_2 i valori massimi dei parametri della scheda; in 4.8 l'identificativo del dispositivo nel percorso degli endpoint. Chiave dei dispositivi del varco salvata come hash SHA-256 invece che Argon2 (DG_GAC_1, DG_CA_1, 3.3 e 3.5); risultati delle prove di carico in DG_CA_1 e DG_PC_2. | Team SmartFit |
 | 10/12/2026 | 1.4 | Risultati delle prove di carico eseguite con k6 in DG_CA_1 e DG_PC_2 e nel trade-off DG_CA_1 vs DG_CA_4, con il rimando al Test Incident Report. | Team SmartFit |
+| 15/12/2026 | 1.5 | Apertura anticipata delle connessioni all'avvio (3.7) e nuovi risultati di DG_PC_2 dopo la chiusura di TI_2; corretta la formattazione di tre voci del glossario. | Team SmartFit |
 
 ## Membri del team
 
@@ -108,7 +109,7 @@ I goal dell'area PC riguardano le prenotazioni dell'Utente Iscritto: rispetto de
 | ID | Categoria (Bruegge) | Descrizione | Deriva da |
 | --- | --- | --- | --- |
 | DG_PC_1 | Dependability (affidabilità) | Capienza mai superata. Nessuna sessione accetta prenotazioni oltre la capienza massima, nemmeno quando più utenti chiedono l'ultimo posto nello stesso istante: chi arriva dopo si vede proporre la lista d'attesa. Un utente non può avere due prenotazioni, o una prenotazione e un posto in lista, per la stessa sessione. Il posto lasciato libero da una disdetta va una sola volta al primo della lista, e chi lo seguiva sale di una posizione. I posti disponibili mostrati corrispondono sempre alle prenotazioni registrate. | 1.3 Obiettivo 3 e Criteri di successo; RF_PC_2; RF_PC_3; RF_PC_4; UC_PC_1 (8a, 8b, exit condition) |
-| DG_PC_2 | Performance (throughput) | Picchi all'apertura delle prenotazioni. Il sistema regge almeno 100 richieste concorrenti di prenotazione o di iscrizione in lista d'attesa senza perdere transazioni e restando nei tempi di DG_PC_3. Per verificarlo simuliamo con una prova di carico l'apertura delle prenotazioni di un corso a numero chiuso. Abbiamo eseguito la prova con k6 su un portatile, con 100 conferme contemporanee per una sessione da 20 posti: la capienza è sempre stata rispettata e nessuna richiesta è andata persa. Il 99° percentile è stato di 2,22 secondi nella prima prova dopo l'avvio del server e di 1,71 e 1,66 secondi nelle due successive, quindi al limite di DG_PC_3 (Test Incident Report, TI_2). | RNF_P_3; RF_PC_2; RF_PC_4; UC_PC_1 (requisiti speciali) |
+| DG_PC_2 | Performance (throughput) | Picchi all'apertura delle prenotazioni. Il sistema regge almeno 100 richieste concorrenti di prenotazione o di iscrizione in lista d'attesa senza perdere transazioni e restando nei tempi di DG_PC_3. Per verificarlo simuliamo con una prova di carico l'apertura delle prenotazioni di un corso a numero chiuso. Abbiamo eseguito la prova con k6 su un portatile, con 100 conferme contemporanee per una sessione da 20 posti: la capienza è sempre stata rispettata e nessuna richiesta è andata persa. Nelle prime prove il 99° percentile è stato di 2,22 secondi nella prima prova dopo l'avvio del server e di 1,71 e 1,66 secondi nelle successive, al limite di DG_PC_3: dopo un avvio le prime richieste dovevano aprire ognuna la propria connessione al database. Da quando il server apre le connessioni all'avvio (3.7), tre prove fatte ciascuna subito dopo un avvio hanno dato 1,24, 1,20 e 1,16 secondi (Test Incident Report, TI_2). | RNF_P_3; RF_PC_2; RF_PC_4; UC_PC_1 (requisiti speciali) |
 | DG_PC_3 | Performance (tempo di risposta) | Calendario e conferma in 2 secondi. Il calendario settimanale, con orari, istruttori e posti liberi, si carica entro 2 secondi, e lo stesso vale per la conferma di una prenotazione, con una connessione di almeno 10 Mbit/s. | RNF_P_2; RF_PC_1; RF_PC_2; UC_PC_1 (requisiti speciali) |
 | DG_PC_4 | End User (usabilità) | Prenotazione in un minuto. Dall'app mobile un iscritto prenota una sessione, o entra in lista d'attesa se è piena, entro un minuto dall'apertura del calendario: sceglie la sessione, preme «Prenota» e conferma. Quando la richiesta viene rifiutata (sessione piena, prenotazione doppia, sovrapposizione di orario) il messaggio spiega il motivo. Lo controlliamo con test di usabilità su iscritti al primo utilizzo. | 1.3 Criteri di successo (usabilità); RNF_U_1; RNF_U_2; UC_PC_1 |
 
@@ -534,7 +535,7 @@ L'avvio procede in questo ordine:
 
 - si avvia l'Application Server, il cui processo Node.js è controllato da un gestore di servizi del sistema operativo che lo riavvia se termina;
 
-- l'applicazione verifica di riuscire a collegarsi al database e solo allora accetta richieste; fino a quel momento il reverse proxy risponde che il servizio non è disponibile e i tornelli restano bloccati;
+- l'applicazione apre subito le connessioni del pool verso il database e solo dopo accetta richieste, così le prime richieste contemporanee, per esempio all'apertura delle prenotazioni, non devono aprirne una ciascuna (TI_2); fino a quel momento il reverse proxy risponde che il servizio non è disponibile e i tornelli restano bloccati;
 
 - al primo giro dell'attività periodica Notifiche spedisce le e-mail rimaste in sospeso.
 
@@ -674,15 +675,15 @@ Qui raccogliamo i termini di progettazione usati nel documento. Per i termini de
 | Client / Server | Stile architetturale in cui i client inviano richieste a un server centrale che esegue i servizi e conserva i dati. |
 | Coesione | Grado in cui le classi di un sottosistema collaborano alle stesse responsabilità. |
 | Cold start | Ritardo con cui una piattaforma serverless avvia l'applicazione alla prima richiesta dopo un periodo di inattività. |
-| Componente off-the-shelf* | Software già esistente, sviluppato da terzi, che il sistema usa senza svilupparlo (per esempio il DBMS o il framework* web). |
+| Componente off-the-shelf | Software già esistente, sviluppato da terzi, che il sistema usa senza svilupparlo (per esempio il DBMS o il framework web). |
 | Condizione limite | Situazione di avvio, arresto, configurazione o guasto, in cui il sistema deve avere un comportamento definito. |
-| *Cookie HttpOnly | Cookie che il browser invia al server* ma che il codice JavaScript della pagina non può leggere; protegge l'identificativo di sessione. |
+| Cookie HttpOnly | Cookie che il browser invia al server ma che il codice JavaScript della pagina non può leggere; protegge l'identificativo di sessione. |
 | Coverage | Percentuale del codice eseguita dai test; misura quanto i test esercitano il sistema. |
 | Deployment diagram | Diagramma UML che mostra i nodi hardware, gli ambienti di esecuzione e l'allocazione dei componenti software. |
 | Design goal | Qualità che il sistema deve privilegiare; è il criterio con cui si prendono le decisioni di progettazione. |
 | Event loop | Ciclo con cui Node.js preleva ed elabora gli eventi (richieste, risposte del database, timer) uno alla volta, senza bloccarsi in attesa. |
 | Event-driven | Flusso di controllo in cui il sistema reagisce a eventi esterni, come le richieste dei client, invece di seguire una sequenza prefissata. |
-| *Fail-safe / Fail-secure | In caso di guasto un dispositivo fail-safe si porta nello stato che protegge le persone (tornello aperto in uscita), uno fail-secure* nello stato che protegge il bene (tornello bloccato in ingresso). |
+| Fail-safe / Fail-secure | In caso di guasto un dispositivo fail-safe si porta nello stato che protegge le persone (tornello aperto in uscita), uno fail-secure nello stato che protegge il bene (tornello bloccato in ingresso). |
 | Hash | Valore ricavato da una password con una funzione non invertibile: permette di verificarla senza memorizzarla in chiaro. |
 | Integrazione continua | Pratica per cui a ogni modifica del codice un servizio automatico ne esegue build e test. |
 | Layer | Livello di un'architettura stratificata: raggruppa sottosistemi che offrono servizi al layer superiore. |

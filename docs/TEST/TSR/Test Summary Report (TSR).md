@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.1 |
+| Versione Documento | 0.2 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -15,6 +15,7 @@ Software Engineering Project Specification
 | Data | Versione | Descrizione | Autori |
 | --- | --- | --- | --- |
 | 10/12/2026 | 0.1 | Prima stesura, sulle esecuzioni del 10/12/2026 riportate nel Test Incident Report 0.1. | Team SmartFit |
+| 15/12/2026 | 0.2 | Verifiche di RNF_S_2 e RNF_A_1 (esecuzioni E7 ed E8) e pianificazione dell'usability test di RNF_U_1, nella nuova sezione 6; sezioni successive rinumerate. | Team SmartFit |
 
 ## Membri del team
 
@@ -37,11 +38,13 @@ Software Engineering Project Specification
 
 - 5. Prove di carico
 
-- 6. Incidenti risolti e non risolti
+- 6. Requisiti non funzionali: backup, disponibilità e usabilità
 
-- 7. Valutazione delle tecniche adottate
+- 7. Incidenti risolti e non risolti
 
-- 8. Esito rispetto ai criteri del Test Plan
+- 8. Valutazione delle tecniche adottate
+
+- 9. Esito rispetto ai criteri del Test Plan
 
 ## 1. Introduzione
 
@@ -49,11 +52,11 @@ SmartFit è la piattaforma con cui un centro fitness gestisce iscritti, abboname
 
 ## 2. Relazione con altri documenti
 
-Relazione con il Test Plan. Il Test Summary Report fa riferimento alle attività di testing e ai criteri di completamento del Test Plan (sezioni 5 e 6 del TP); nella sezione 8 li confrontiamo con i risultati.
+Relazione con il Test Plan. Il Test Summary Report fa riferimento alle attività di testing e ai criteri di completamento del Test Plan (sezioni 5 e 6 del TP); nella sezione 9 li confrontiamo con i risultati.
 
 Relazione con il Test Case Specification. Il Test Summary Report contiene il sunto dell'esecuzione dei casi di test di sistema e di unità specificati nel Test Case Specification.
 
-Relazione con il Test Incident Report. Il Test Summary Report contiene il sunto delle esecuzioni (E1 – E6) e degli incidenti (TI_1 – TI_3) descritti nel Test Incident Report, a cui rimandiamo per i dettagli.
+Relazione con il Test Incident Report. Il Test Summary Report contiene il sunto delle esecuzioni (E1 – E8) e degli incidenti (TI_1 – TI_3) descritti nel Test Incident Report, a cui rimandiamo per i dettagli.
 
 ## 3. Testing di unità e di integrazione
 
@@ -125,7 +128,23 @@ Le prove di carico di DG_CA_1 e DG_PC_2 sono state eseguite con k6 sulla build d
 
 Il varco resta ampiamente sotto il secondo dopo la correzione di TI_1. Le prenotazioni non perdono richieste e non superano mai la capienza, ma restano vicine ai 2 secondi e la prima prova dopo l'avvio del server li ha superati (TI_2).
 
-## 6. Incidenti risolti e non risolti
+## 6. Requisiti non funzionali: backup, disponibilità e usabilità
+
+Nella prima versione di questo documento RNF_S_2, RNF_A_1 e RNF_U_1 restavano fuori dal testing. Il 15/12/2026 abbiamo verificato i primi due con le prove della sezione 5 del Test Case Specification e pianificato l'usability test per il terzo.
+
+| Prova | Requisiti | Esecuzione | Soglia | Risultato |
+| --- | --- | --- | --- | --- |
+| Backup e ripristino (TC_BK_1 – TC_BK_3) | RNF_S_2, DG_GAC_2 | E7 | Ripristino con gli stessi dati di prima della perdita | Backup completo verificato, incrementale settimanale, ripristino identico sia dai soli backup sia con i WAL fino al guasto |
+| Disponibilità con guasto (TC_DS_1) | RNF_A_1, DG_CA_2 | E8 | Almeno il 99% dei controlli con il sistema disponibile | 99,9% su 901 controlli in 30 minuti, con il server tornato disponibile 2,1 s dopo il crash |
+| Usability test (TC_US_1 – TC_US_3) | RNF_U_1, DG_PC_4, DG_SA_3 | — | Operazione base completata da ogni partecipante entro 10 minuti senza aiuto | Non ancora eseguito |
+
+Per RNF_S_2 il test prova lo stesso script che in esercizio gira ogni settimana, su un cluster PostgreSQL creato apposta e poi cancellato. Il backup incrementale contiene solo i blocchi cambiati: i suoi file di dati occupano meno della metà di quelli del completo. Ai tre casi si aggiungono dieci test di unità della politica di backup, che con otto settimane simulate controllano l'alternanza di un completo e tre incrementali e l'eliminazione delle catene oltre i tre mesi.
+
+Per RNF_A_1 il requisito ammette l'1% di indisponibilità negli orari di apertura: su 30 minuti sono 18 secondi. Il crash dell'Application Server ne ha consumati circa 2, il tempo di far ripartire il processo Node.js. Con 14 ore di apertura al giorno, l'1% su un mese sono circa 4 ore, quindi anche molti riavvii al mese restano dentro la soglia; a pesare sarebbero guasti più lunghi, come quello della base dati, che non abbiamo simulato (sezione 8).
+
+L'usability test richiede persone esterne al team, per cui non lo abbiamo ancora svolto: le sessioni, con almeno due partecipanti per ruolo, sono pianificate entro il 18/12 con la scheda di osservazione di tests/usabilita. Finché non le facciamo RNF_U_1 resta non verificato.
+
+## 7. Incidenti risolti e non risolti
 
 | Incidente | Descrizione | Requisiti | Stato |
 | --- | --- | --- | --- |
@@ -135,7 +154,7 @@ Il varco resta ampiamente sotto il secondo dopo la correzione di TI_1. Le prenot
 
 Per TI_2 il team ha valutato una modifica che risponde subito a chi trova la sessione già piena e ha deciso di non introdurla: la correttezza delle prenotazioni, che DG_PC_1 mette prima dei tempi di risposta, non è mai stata in discussione. Ripeteremo la prova prima della consegna e, se il 99° percentile superasse di nuovo i 2 secondi a server già avviato, riapriremo la decisione.
 
-## 7. Valutazione delle tecniche adottate
+## 8. Valutazione delle tecniche adottate
 
 Category partition. Ci ha dato casi di test ricavati in modo sistematico dai casi d'uso e dai contratti OCL, con oracoli chiari. Il limite è la copertura: secondo lo SOW lo abbiamo applicato a quattro funzionalità e quattro metodi, uno per area, mentre gli altri requisiti sono provati da test scritti senza test frame formali. Inoltre le scelte sono combinate solo nel modo previsto dalle annotazioni [error], [single] e [if], per cui eventuali errori che compaiono solo con combinazioni di più valori al limite potrebbero sfuggire.
 
@@ -145,10 +164,16 @@ Test di sistema con Playwright. Provano i flussi completi dalle pagine, ma giran
 
 Prove di carico con k6. Server, base dati e k6 giravano sullo stesso portatile, mentre l'SDD prevede la base dati su un nodo separato: i tempi misurati comprendono quindi la contesa per lo stesso processore e non il passaggio di rete verso la base dati. Le prove simulano un solo picco su una sola sessione e durano pochi secondi o un minuto, quindi non dicono nulla sul comportamento su più ore o con più sessioni aperte insieme.
 
-Coverage. Misura solo i test di unità e di integrazione: le parti dell'Interface e di Persistenza esercitate solo dai test di sistema non compaiono nei numeri della sezione 3. Restano fuori dal testing RNF_A_1, che si può misurare solo con il sistema in esercizio, e l'acceptance testing con il cliente, che il project leader farà ripercorrendo gli scenari del RAD.
+Coverage. Misura solo i test di unità e di integrazione: le parti dell'Interface e di Persistenza esercitate solo dai test di sistema non compaiono nei numeri della sezione 3. Resta fuori dal testing l'acceptance testing con il cliente, che il project leader farà ripercorrendo gli scenari del RAD.
 
-## 8. Esito rispetto ai criteri del Test Plan
+Prova di disponibilità. Misura la disponibilità su 30 minuti e non sul mese di esercizio di DG_CA_2, su un portatile e non sui due server dell'SDD. Il guasto simulato è il crash del processo dell'applicazione; non abbiamo simulato la caduta della base dati, della rete o della macchina, e in esercizio il riavvio va affidato al gestore dei servizi del sistema operativo, che noi abbiamo sostituito con un riavvio manuale immediato.
+
+Prova di backup. Prova il meccanismo di backup e ripristino, ma con le date passate allo script: che il pianificatore del Database Server lo lanci davvero ogni settimana si potrà controllare solo in esercizio. La cifratura dei backup prevista dall'SDD (3.4) è affidata al supporto dell'archivio e non è provata.
+
+Usability test. Con sei partecipanti il campione è piccolo e scelto tra conoscenti, quindi l'esito indica se ci sono ostacoli evidenti al primo utilizzo, non quanto il sistema sia facile per tutti gli utenti della palestra.
+
+## 9. Esito rispetto ai criteri del Test Plan
 
 Il Test Plan considera completo il testing quando tutti i casi di test della sua sezione 9 sono stati eseguiti senza malfunzionamenti aperti, quando la branch coverage dell'Application Logic è almeno del 75% e quando l'intera suite viene rieseguita come regressione a ogni modifica.
 
-Tutti i 43 casi di test di sistema e i 32 casi di test di unità del Test Case Specification sono stati eseguiti e nessuno ha rilevato malfunzionamenti. La branch coverage dell'Application Logic è del 95,6%. La suite di unità e di integrazione viene rieseguita a ogni pull request da GitHub Actions, e quella di sistema l'abbiamo rieseguita per intero dopo l'ultima modifica (pull request 8). L'unico incidente aperto, TI_2, riguarda il tempo di risposta delle prenotazioni sotto carico e non un caso della sezione 9 del Test Plan; lo abbiamo accettato come descritto nella sezione 6.
+Tutti i 43 casi di test di sistema e i 32 casi di test di unità del Test Case Specification sono stati eseguiti e nessuno ha rilevato malfunzionamenti. La branch coverage dell'Application Logic è del 95,6%. La suite di unità e di integrazione viene rieseguita a ogni pull request da GitHub Actions, e quella di sistema l'abbiamo rieseguita per intero dopo l'ultima modifica (pull request 8). Le prove di RNF_S_2 e RNF_A_1 (E7, E8) non hanno rilevato malfunzionamenti, mentre l'usability test di RNF_U_1 non è ancora stato eseguito (sezione 6): finché mancano TC_US_1 – TC_US_3, che ora fanno parte della sezione 9 del Test Plan, il primo criterio non è soddisfatto del tutto. L'unico incidente aperto, TI_2, riguarda il tempo di risposta delle prenotazioni sotto carico e non un caso della sezione 9 del Test Plan; lo abbiamo accettato come descritto nella sezione 7.

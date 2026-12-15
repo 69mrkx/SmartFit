@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 1.5 |
+| Versione Documento | 1.6 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -22,13 +22,14 @@ Software Engineering Project Specification
 | 19/11/2026 | 0.6 | Revisione di scenari (3.4.1) e use case (3.4.2): rinumerazione degli UC, uniformazione delle schede e aggiunta dei flussi di errore. Stesura del Modello ad Oggetti BCE (3.4.3). | Mirko Cirillo |
 | 20/11/2026 | 0.7 | Ripristino di 1.4 e del Glossario (4); aggiornati Indice e Riferimenti (1.5); inserito l’Entity Class Diagram (3.4.3); correzioni di coerenza e tracciabilità in 3.2, 3.3, 3.4.1 e 3.4.2. | Mirko Cirillo |
 | 23/11/2026 | 0.8 | Aggiunti in 3.4.4 l’introduzione alla sezione, il sequence diagram SD_CA_1 (UC_CA_1) e lo statechart ST_GAC_1 (UC_GAC_1, UC_CA_1) con le relative descrizioni; numerate le figure; corretti lo stato dell’abbonamento in 1.2 e lo scenario SC_GAC_2 (3.4.1). | Mirko Cirillo, Vincenzo Ruggiero |
-| 23/11/2026 | 0.9 | Aggiunto il sequence diagram SD_PC_1 (UC_CA_1) con la relativa descrizione. | Mirko Cirillo, Pasquale Sicignano |
+| 23/11/2026 | 0.9 | Aggiunto il sequence diagram SD_PC_1 (UC_PC_1) con la relativa descrizione. | Mirko Cirillo, Pasquale Sicignano |
 | 24/11/2026 | 1.0 | Aggiunti gli UCD (Use Case Diagram) per ogni categoria del sistema e aggiunta la voce UCD alla tabella degli acronimi. | Mirko Cirillo |
 | 24/11/2026 | 1.1 | Aggiunti in 3.4.5 l'introduzione alla sezione e i percorsi di navigazione NP_1 (Addetto alla Segreteria), NP_2 (Utente Iscritto) e NP_3 (Personal Trainer), con le relative descrizioni e didascalie. Aggiunto il RF_PC_4(Gestione Lista d’Attesa) e aggiunto un nuovo caso d’uso in UCD_PC (Rinunciare alla lista d’attesa). | Mirko Cirillo |
 | 25/11/2026 | 1.2 | Aggiunti in 3.4.5 i mock-up dell’applicazione SmartFit. Aggiunte le voci MU(Mock-up) e ST(Statechart) alla alla tabella degli acronimi (1.4). Aggiunte le sezioni 3.4.5.1 e 3.4.5.2 all’Indice. | Mirko Cirillo |
 | 25/11/2026 | 1.3 | Aggiunto lo statechart ST_PC_1 in 3.4.4.2 con una breve descrizione del diagramma. | Mirko Cirillo, Pasquale Sicignano |
 | 25/11/2026 | 1.4 | Revisione finale del documento: correzioni ortografiche e di coerenza in 1.1–1.5, 2.3, 3.2, 3.3, 3.4.1, 3.4.2, 3.4.3 e 3.4.5. Nuove voci in 1.4 e nel Glossario (4). | Mirko Cirillo |
 | 10/12/2026 | 1.5 | Allineamento al sistema implementato: aggiunto RF_PC_5 (gestione delle sessioni di corso da parte del Personal Trainer), con l'eliminazione della sessione in ST_PC_1 e le sessioni in NP_3; in UC_SA_1 il trainer può cercare l'iscritto per nome. | Team SmartFit |
+| 10/12/2026 | 1.6 | Corretta la descrizione di RNF_U_1 in 3.3.1 e il caso d'uso di SD_PC_1 nella riga della versione 0.9. | Mirko Cirillo |
 
 ## Membri del team
 
@@ -328,7 +329,7 @@ Nella presente sezione sono definiti i requisiti non funzionali del sistema Smar
 
 | ID requisito | Nome | Descrizione | Priorità | Difficoltà |
 | --- | --- | --- | --- | --- |
-| RNF_U_1 | Facilità di apprendimento | L'interfaccia utente dell'applicazione mobile e del portale web , riducendo al minimo i periodi di inattività non programmata. un nuovo utente o membro della segreteria di completare le operazioni base (es. prenotazione corso o inserimento anagrafica) senza necessità di formazione specialistica entro 10 minuti dal primo utilizzo. | Alto | Difficile |
+| RNF_U_1 | Facilità di apprendimento | L'interfaccia utente dell'applicazione mobile e del portale web deve consentire a un nuovo utente o a un membro della segreteria di completare le operazioni base (es. prenotazione di un corso o inserimento dell'anagrafica) senza necessità di formazione specialistica, entro 10 minuti dal primo utilizzo. | Alto | Difficile |
 | RNF_U_2 | Feedback e prevenzione errori | Il sistema deve guidare l'utente prevenendo inserimenti errati nei moduli (es. formattazione codice fiscale o date) e fornire messaggi d'errore chiari e contestuali sia nell'interfaccia sia tramite segnalazioni visive/acustiche al tornello. Ogni campo non valido deve essere segnalato prima dell’invio del modulo, indicando il campo interessato e il formato atteso. | Alto | Difficile |
 
 #### 3.3.2 Affidabilità

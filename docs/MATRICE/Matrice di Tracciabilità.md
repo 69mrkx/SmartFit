@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.3 |
+| Versione Documento | 0.4 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -17,6 +17,7 @@ Software Engineering Project Specification
 | 10/12/2026 | 0.1 | Prima stesura: requisiti funzionali e non funzionali collegati a scenari, casi d'uso, design goal, sottosistemi, classi, casi di test ed esiti del 10/12/2026. | Team SmartFit |
 | 15/12/2026 | 0.2 | RNF_S_2 e RNF_A_1 verificati con le prove TC_BK_1 – TC_BK_3 e TC_DS_1 (esecuzioni E7 ed E8); RNF_U_1 collegato all'usability test TC_US_1 – TC_US_3, ancora da eseguire. | Team SmartFit |
 | 15/12/2026 | 0.3 | Esiti di RNF_P_2 e RNF_P_3 aggiornati con la chiusura di TI_2 (esecuzioni E9 – E11). | Team SmartFit |
+| 15/12/2026 | 0.4 | RNF_S_2 esteso alla cifratura dei backup (TC_BK_4, esecuzione E12). | Team SmartFit |
 
 ## Membri del team
 
@@ -57,7 +58,7 @@ System Design Document (versione 1.4). Da qui vengono i design goal (DG_) con i 
 
 Object Design Document. I nomi delle classi e dei metodi sono quelli delle interfacce dell'ODD, che coincidono con le classi del codice in src/logic.
 
-Test Plan, Test Case Specification, Test Incident Report e Test Summary Report. Gli identificativi TC_ (test di sistema e dei requisiti non funzionali) e UT_ (test di unità) sono quelli del Test Case Specification; le esecuzioni E1–E11 e gli incidenti TI_1–TI_3 sono quelli del Test Incident Report.
+Test Plan, Test Case Specification, Test Incident Report e Test Summary Report. Gli identificativi TC_ (test di sistema e dei requisiti non funzionali) e UT_ (test di unità) sono quelli del Test Case Specification; le esecuzioni E1–E12 e gli incidenti TI_1–TI_3 sono quelli del Test Incident Report.
 
 ## 3. Struttura della matrice
 
@@ -154,7 +155,7 @@ Un trattino indica che il requisito non ha elementi di quel tipo. Come nel Test 
 | RNF_P_2 Tempo di risposta delle operazioni utente | DG_GAC_4, DG_PC_3, DG_SA_1 | GestioneIscritti, GestionePrenotazioni, GestioneSchede, Persistenza | prenotazioni (carico) sulla conferma della prenotazione; le altre operazioni non sono misurate sotto carico | 99° percentile di 2,22, 1,71 e 1,66 secondi in E3, E5, E6; dopo la correzione di TI_2 1,24, 1,20 e 1,16 secondi in E9 – E11, ciascuna subito dopo l'avvio; TI_2 chiuso |
 | RNF_P_3 Throughput e concorrenza | DG_PC_2, DG_CA_1 | Blocco della riga della sessione (DG_PC_1) e transazioni di Persistenza (SDD 3.4) | TC_PC_7; prenotazioni.test, richieste concorrenti (integrazione); prenotazioni e varco (carico) | Nessuna transazione persa e capienza rispettata in E3 – E11; tempi come RNF_P_2 |
 | RNF_S_1 Modularità ed estensibilità | DG_SA_4, DG_CA_4 | Sottosistemi dell'SDD (3.2) e package dell'ODD; regola di ESLint sulle dipendenze tra package | Lint a ogni pull request nella continuous integration; varco.test con due adapter del varco (integrazione) | Nessuna violazione; nessun malfunzionamento (E1) |
-| RNF_S_2 Backup e persistenza dati | DG_GAC_2 | Backup completo, incrementale e archiviazione dei WAL (SDD 3.4), realizzati dallo script src/scripts/backup.mjs da lanciare ogni settimana | TC_BK_1 – TC_BK_3: ripristino.test (backup), su un cluster PostgreSQL temporaneo; backup.test (unità) | Nessun malfunzionamento (E7) |
+| RNF_S_2 Backup e persistenza dati | DG_GAC_2 | Backup completo, incrementale e archiviazione dei WAL, cifrati con AES-256-GCM (SDD 3.4), realizzati dallo script src/scripts/backup.mjs da lanciare ogni settimana | TC_BK_1 – TC_BK_4: ripristino.test (backup), su un cluster PostgreSQL temporaneo; backup.test (unità) | Nessun malfunzionamento (E7, E12) |
 | RNF_IM_1 Vincolo di interfaccia hardware | DG_CA_3, DG_CA_4 | InterfacciaVarco, unico modulo che comunica in HTTPS con i dispositivi; ChiaveDispositivo | TC_CA_1; ChiaveDispositivo.test (unità); varco.test, dispositivi non riconosciuti (integrazione). Test con il simulatore, non con dispositivi reali (Test Plan, 4) | Nessun malfunzionamento (E1, E2) |
 | RNF_LE_1 Conformità e riservatezza GDPR | DG_GAC_1, DG_CA_3 | CifraturaCertificati (AES-256-GCM), matrice degli accessi dell'SDD (3.5) | CifraturaCertificati.test, AutenticazioneFacade.test (unità); registraIscritto.test, che per TC_GAC_16 controlla che il certificato sia salvato cifrato (integrazione) | Nessun malfunzionamento (E1, E2) |
 

@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.1 |
+| Versione Documento | 0.2 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -15,6 +15,7 @@ Software Engineering Project Specification
 | Data | Versione | Descrizione | Autori |
 | --- | --- | --- | --- |
 | 10/12/2026 | 0.1 | Prima stesura: esecuzione completa della suite del 10/12/2026, prove di carico con k6 e incidenti emersi durante lo sviluppo. | Team SmartFit |
+| 15/12/2026 | 0.2 | Esecuzioni E7 (backup e ripristino, RNF_S_2) ed E8 (disponibilità con guasto, RNF_A_1); casi TC_BK, TC_DS e TC_US nella sezione 6.6. | Team SmartFit |
 
 ## Membri del team
 
@@ -43,7 +44,7 @@ Software Engineering Project Specification
 
 ## 1. Introduzione
 
-SmartFit è la piattaforma con cui un centro fitness gestisce iscritti, abbonamenti e certificati medici, prenotazioni dei corsi, schede di allenamento e accessi al varco. Il Test Plan ha pianificato per SmartFit test di sistema, di integrazione e di unità, più le prove di carico di DG_CA_1 e DG_PC_2; il Test Case Specification ha definito con il category partition i casi di test delle quattro funzionalità e dei quattro metodi scelti, uno per area del RAD (GAC, PC, SA e CA).
+SmartFit è la piattaforma con cui un centro fitness gestisce iscritti, abbonamenti e certificati medici, prenotazioni dei corsi, schede di allenamento e accessi al varco. Il Test Plan ha pianificato per SmartFit test di sistema, di integrazione e di unità, più le prove di carico di DG_CA_1 e DG_PC_2 e le verifiche di RNF_S_2, RNF_A_1 e RNF_U_1; il Test Case Specification ha definito con il category partition i casi di test delle quattro funzionalità e dei quattro metodi scelti, uno per area del RAD (GAC, PC, SA e CA).
 
 ## 2. Scopo del documento
 
@@ -71,11 +72,13 @@ I test di sistema girano con Playwright 1.65 su Chromium, con due profili: deskt
 
 Le prove di carico girano con k6 2.4 sullo stesso portatile, contro la build di produzione (npm run build e next start) e con il server SMTP di prova attivo. Prima di ogni prova sulle prenotazioni npm run carico:prepara ricrea 120 iscritti di prova, la sessione «Prova di carico» da 20 posti e il dispositivo VARCO-CARICO-01; dopo la prova npm run carico:verifica controlla sulla base dati capienza e lista d'attesa.
 
+Le esecuzioni E7 ed E8 del 15/12/2026 sono state fatte sullo stesso portatile. In E7 il test di backup crea un cluster PostgreSQL 17 temporaneo, separato dalla base dati di sviluppo, con summarize_wal attivo e i WAL archiviati in una cartella a parte, e lo cancella alla fine. In E8 k6 gira contro la build di produzione con i dati di npm run carico:prepara; il crash dell'Application Server è provocato terminando di forza il processo Node.js con taskkill e riavviandolo subito con npm start.
+
 Gli stessi test di unità e di integrazione girano anche su GitHub Actions a ogni pull request, su Ubuntu con PostgreSQL 17 in un container.
 
 ## 5. Esecuzioni
 
-Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se un test rileva un malfunzionamento lasciamo finire la suite, analizziamo e correggiamo il problema e poi rieseguiamo l'intera suite come regressione. Le esecuzioni riportate sono tutte del 10/12/2026.
+Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se un test rileva un malfunzionamento lasciamo finire la suite, analizziamo e correggiamo il problema e poi rieseguiamo l'intera suite come regressione. Le esecuzioni da E1 a E6 sono del 10/12/2026, E7 ed E8 del 15/12/2026.
 
 | Esecuzione | Livello | Comando | Test eseguiti | Malfunzionamenti |
 | --- | --- | --- | --- | --- |
@@ -85,6 +88,8 @@ Seguendo il Test Plan, ogni esecuzione comprende tutti i test di un livello. Se 
 | E4 | Carico, varco | k6 run varco.js | 100 dispositivi per 1 minuto, 10.486 richieste | 0 |
 | E5 | Carico, prenotazioni | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
 | E6 | Carico, prenotazioni | k6 run prenotazioni.js | 100 iscritti, 200 richieste | 0 |
+| E7 | Backup e ripristino | npm run test:backup; test di unità di backup.test | 13 (10 di unità, 3 di ripristino) | 0 |
+| E8 | Disponibilità | k6 run disponibilita.js, con crash del server dopo 10 minuti | 901 controlli in 30 minuti, 30.311 richieste | 0 |
 
 In E2 Playwright riporta anche 64 test saltati. Non sono test falliti: ogni file di test gira solo sul profilo del dispositivo a cui è destinato (per esempio i test della segreteria solo su desktop e quelli della prenotazione solo su smartphone), per cui ogni test compare una volta come eseguito e una come saltato sull'altro profilo.
 
@@ -97,13 +102,19 @@ I risultati delle prove di carico sono i seguenti. Per il varco la soglia è il 
 | E5 | 0 su 200 | 200 su 200 | 1,71 s | rispettata | 20 prenotazioni su 20 posti, capienza rispettata |
 | E6 | 0 su 200 | 200 su 200 | 1,66 s | rispettata | 20 prenotazioni su 20 posti, capienza rispettata |
 
+In E8 la soglia è che almeno il 99% dei controlli della sonda trovi il sistema disponibile: varco con SBLOCCA entro 1 secondo, calendario della web app e pagina di accesso entro 2 secondi. Il crash è stato provocato alle 10:07:14 e il server rispondeva di nuovo alle 10:07:16, dopo 2,1 secondi.
+
+| Esecuzione | Controlli con il sistema disponibile | Soglia | Controlli falliti | Richieste fallite |
+| --- | --- | --- | --- | --- |
+| E8 | 99,9% (900 su 901) | almeno 99%, rispettata | 1, durante il riavvio | 21 su 30.311, tutte tra le 10:07:15 e le 10:07:16 |
+
 In ogni prova sulle prenotazioni 20 iscritti hanno ottenuto il posto e gli altri 80 hanno ricevuto la risposta di sessione al completo con la proposta della lista d'attesa, come prevede UC_PC_1.
 
 Prima di queste esecuzioni la suite di unità e di integrazione è stata eseguita a ogni pull request: le 17 esecuzioni di GitHub Actions, dalla pull request 1 alla 8, sono tutte andate a buon fine. I malfunzionamenti trovati mentre scrivevamo il codice sono stati corretti nella stessa pull request, prima del merge, e non li riportiamo singolarmente; nella sezione 7 descriviamo quelli che hanno richiesto un'analisi o una decisione del team.
 
 ## 6. Esito dei test case
 
-Come nel Test Plan, seguiamo la convenzione delle slide: un test ha successo quando rileva un malfunzionamento. Per evitare confusioni con Vitest e Playwright, che usano la convenzione opposta, nella colonna Esito scriviamo direttamente se il test ha rilevato o no un malfunzionamento. Tutti i test case sono stati eseguiti in E1 o in E2.
+Come nel Test Plan, seguiamo la convenzione delle slide: un test ha successo quando rileva un malfunzionamento. Per evitare confusioni con Vitest e Playwright, che usano la convenzione opposta, nella colonna Esito scriviamo direttamente se il test ha rilevato o no un malfunzionamento. I test case delle sezioni da 6.1 a 6.4 sono stati eseguiti in E1 o in E2, quelli della sezione 6.6 in E7 ed E8.
 
 ### 6.1 Registrazione di un nuovo iscritto (UC_GAC_1)
 
@@ -183,6 +194,18 @@ Responsabile: Vincenzo Ruggiero. Requisiti: RF_CA_1, RF_CA_2, RF_CA_3, DG_CA_3. 
 ### 6.5 Altri test
 
 Oltre ai casi del Test Case Specification, E1 ed E2 comprendono i test di unità e di integrazione degli altri requisiti e i test di sistema delle funzionalità escluse dal category partition (per esempio disdetta e subentro dalla lista d'attesa, rinuncia alla lista d'attesa, registro dei transiti, reinvio delle credenziali, catalogo esercizi, portale del Personal Trainer). Nessuno di questi test ha rilevato malfunzionamenti; i numeri per area sono nel Test Summary Report.
+
+### 6.6 Requisiti non funzionali
+
+Responsabile: Mirko Cirillo. Requisiti: RNF_S_2, RNF_A_1, RNF_U_1, DG_GAC_2, DG_CA_2, DG_PC_4, DG_SA_3.
+
+| Test Case ID | Caso | Esito | Test Incident |
+| --- | --- | --- | --- |
+| TC_BK_1 | Primo backup completo, verificato con pg_verifybackup; nessun backup alla seconda esecuzione | Nessun malfunzionamento (E7) | — |
+| TC_BK_2 | Backup incrementale una settimana dopo; ripristino di completo più incrementale | Nessun malfunzionamento (E7) | — |
+| TC_BK_3 | Perdita della base dati; ripristino con i WAL archiviati fino al guasto | Nessun malfunzionamento (E7) | — |
+| TC_DS_1 | 30 minuti di sonda e traffico con crash e riavvio del server | Nessun malfunzionamento (E8) | — |
+| TC_US_1 – TC_US_3 | Usability test con utenti al primo utilizzo | Non ancora eseguito: le sessioni con i partecipanti sono pianificate entro il 18/12 | — |
 
 ## 7. Test incident
 

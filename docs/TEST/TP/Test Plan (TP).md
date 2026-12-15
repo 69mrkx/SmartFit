@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.3 |
+| Versione Documento | 0.4 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -17,6 +17,7 @@ Software Engineering Project Specification
 | 07/12/2026 | 0.1 | Prima stesura completa, con i test frame del category partition. | Team SmartFit |
 | 07/12/2026 | 0.2 | Documento ridotto alla parte di pianificazione: categorie, scelte e test frame spostati nel Test Case Specification; integrazione, prove di carico e coverage descritte in breve. | Team SmartFit |
 | 10/12/2026 | 0.3 | Allineamento al sistema implementato: test di unità per le classi con logica propria, con i control provati attraverso le facade; prove di carico con k6 descritte con gli script di tests/load. | Team SmartFit |
+| 15/12/2026 | 0.4 | Pianificate le verifiche di RNF_S_2 (backup e ripristino), RNF_A_1 (prova di disponibilità con guasto) e RNF_U_1 (usability test), prima escluse. | Team SmartFit |
 
 ## Membri del team
 
@@ -69,7 +70,7 @@ Non avendo lettori e tornelli reali, durante il testing il varco fisico è sosti
 
 Con il category partition testiamo le quattro funzionalità e i quattro metodi della sezione 9, tutti relativi a requisiti ad alta priorità: registrazione di un nuovo iscritto (RF_GAC_1, RF_GAC_2, RF_GAC_3), prenotazione di un posto a un corso (RF_PC_2, RF_PC_4), creazione e assegnazione di una scheda (RF_SA_2, RF_SA_3) e validazione dell'accesso al varco (RF_CA_1, RF_CA_2, RF_CA_3). Gli altri requisiti funzionali sono coperti da test di unità e di integrazione automatici, senza test frame formali.
 
-Non testiamo RNF_A_1, che si può misurare solo con il sistema in esercizio, né la comunicazione con dispositivi del varco reali. Come in BiblioNet, sono escluse dal category partition le funzionalità di sola visualizzazione (per esempio il calendario o il registro dei transiti) e quelle a priorità media (disdetta e subentro, catalogo esercizi), che proviamo solo con test di integrazione.
+Verifichiamo inoltre i tre requisiti non funzionali che non si provano con i test funzionali: RNF_S_2 con una prova di backup e ripristino, RNF_A_1 con una prova di disponibilità e RNF_U_1 con un usability test (sezione 6). Per RNF_A_1 misuriamo la disponibilità su una finestra di prova e non sul mese di esercizio indicato in DG_CA_2. Non testiamo la comunicazione con dispositivi del varco reali. Come in BiblioNet, sono escluse dal category partition le funzionalità di sola visualizzazione (per esempio il calendario o il registro dei transiti) e quelle a priorità media (disdetta e subentro, catalogo esercizi), che proviamo solo con test di integrazione.
 
 ## 5. Pass/Fail criteria
 
@@ -87,7 +88,11 @@ Testing di integrazione. Integriamo i sottosistemi con un approccio bottom-up, d
 
 Testing di unità. Testiamo i metodi delle classi dell'Application Logic che contengono logica, escludendo i tipi che contengono solo dati e il codice generato da Prisma. Per le entity e le facade scriviamo un file NomeClasse.test.ts accanto a ogni NomeClasse.ts, con le dipendenze sostituite dai mock di Vitest. I control (GestioneIscrizioneControl a parte) e le classi di supporto di Notifiche e Autenticazione, come ModelliEmail, ServizioPosta e la generazione della password temporanea, non hanno un file proprio: li proviamo attraverso la facade che li usa, nei test di unità con i mock e nei test di integrazione con la base dati vera.
 
-Attività aggiuntive. Prima della consegna eseguiamo con k6 le prove di carico di DG_CA_1 e DG_PC_2, per verificare RNF_P_1 e RNF_P_3. Gli script sono in tests/load: varco.js simula 100 dispositivi che leggono le credenziali per un minuto, con il 99° percentile sotto il secondo; prenotazioni.js simula 100 iscritti che confermano insieme una sessione da 20 posti, con il 99° percentile sotto i 2 secondi, e dopo la prova un controllo sulla base dati verifica che la capienza sia rispettata. I dati di prova per queste prove li crea npm run carico:prepara. La pipeline di GitHub Actions esegue a ogni pull request lint, controllo dei tipi, test con coverage e build, e blocca il merge se la coverage scende sotto la soglia.
+Attività aggiuntive. Prima della consegna eseguiamo con k6 le prove di carico di DG_CA_1 e DG_PC_2, per verificare RNF_P_1 e RNF_P_3. Gli script sono in tests/load: varco.js simula 100 dispositivi che leggono le credenziali per un minuto, con il 99° percentile sotto il secondo; prenotazioni.js simula 100 iscritti che confermano insieme una sessione da 20 posti, con il 99° percentile sotto i 2 secondi, e dopo la prova un controllo sulla base dati verifica che la capienza sia rispettata. I dati di prova per queste prove li crea npm run carico:prepara. Con gli stessi dati, disponibilita.js verifica RNF_A_1: per 30 minuti una sonda controlla ogni 2 secondi varco, calendario della web app e pagina di accesso, con il traffico di un pomeriggio normale e un crash dell'Application Server provocato a metà prova, e almeno il 99% dei controlli deve trovare il sistema disponibile. La pipeline di GitHub Actions esegue a ogni pull request lint, controllo dei tipi, test con coverage e build, e blocca il merge se la coverage scende sotto la soglia.
+
+Per RNF_S_2 proviamo lo script di backup che in esercizio gira ogni settimana sul Database Server. Un test Vitest a parte (npm run test:backup) crea un cluster PostgreSQL temporaneo configurato come in SDD 3.4, esegue un backup completo e uno incrementale, simula la perdita della base dati e controlla che il ripristino, anche con i WAL archiviati, riporti esattamente i dati.
+
+Per RNF_U_1 facciamo un usability test di tipo product test, come descritto nelle slide: almeno sei persone che non hanno mai usato SmartFit, due per ruolo, svolgono l'operazione base del proprio ruolo mentre le osserviamo senza aiutarle, e misuriamo tempo, errori e richieste di aiuto.
 
 ## 7. Sospensione e ripristino
 
@@ -95,7 +100,7 @@ Il testing non si sospende quando si rileva un malfunzionamento. Si sospende sol
 
 ## 8. Materiale di testing
 
-Serve un computer per ogni membro del team, con Node.js, PostgreSQL 17, Vitest, Playwright, k6 e il simulatore del varco; i test girano anche sui runner di GitHub Actions. Uno script di popolamento crea nella base dati di test gli account dei tre ruoli, alcuni iscritti, il listino, le sessioni di corso, il catalogo esercizi e le credenziali del varco.
+Serve un computer per ogni membro del team, con Node.js, PostgreSQL 17, Vitest, Playwright, k6 e il simulatore del varco; i test girano anche sui runner di GitHub Actions. Uno script di popolamento crea nella base dati di test gli account dei tre ruoli, alcuni iscritti, il listino, le sessioni di corso, il catalogo esercizi e le credenziali del varco. Per l'usability test servono anche uno smartphone sulla stessa rete del computer che ospita il sistema e la scheda di osservazione in tests/usabilita.
 
 ## 9. Test cases
 
@@ -111,7 +116,10 @@ L'approccio per definire i test frame è il category partition: per ogni funzion
 | Pasquale Sicignano | Unità | GestioneSchedeFacade.consultaSchedaAttiva(utente) | RF_SA_3 | UT_SA_1 – UT_SA_9 |
 | Vincenzo Ruggiero | Sistema | Validazione dell'accesso al varco, con il simulatore | UC_CA_1; RF_CA_1, RF_CA_2, RF_CA_3 | TC_CA_1 – TC_CA_9 |
 | Vincenzo Ruggiero | Unità | ControlloAccessiFacade.validaAccesso(disp, codiceLetto) | DG_CA_3 | UT_CA_1 – UT_CA_7 |
+| Mirko Cirillo | Non funzionale | Backup e ripristino della base dati | RNF_S_2; DG_GAC_2 | TC_BK_1 – TC_BK_3 |
+| Mirko Cirillo | Non funzionale | Disponibilità del servizio | RNF_A_1; DG_CA_2 | TC_DS_1 |
+| Mirko Cirillo | Non funzionale | Usability test con utenti al primo utilizzo | RNF_U_1; DG_PC_4, DG_SA_3 | TC_US_1 – TC_US_3 |
 
 ## 10. Testing schedule
 
-La pianificazione è fatta in questo documento, a valle di RAD, SDD e ODD. Entro il 10/12/2026 completiamo il Test Case Specification; i test di unità e di integrazione si scrivono insieme al codice fino al 17/12, i test di sistema tra il 15 e il 18/12. Il 19/12 rieseguiamo tutta la suite e compiliamo i Test Incident Report, il 20/12, scadenza interna per documenti e implementazione, scriviamo il Test Summary Report.
+La pianificazione è fatta in questo documento, a valle di RAD, SDD e ODD. Entro il 10/12/2026 completiamo il Test Case Specification; i test di unità e di integrazione si scrivono insieme al codice fino al 17/12, i test di sistema tra il 15 e il 18/12. Le sessioni dell'usability test si tengono entro il 18/12. Il 19/12 rieseguiamo tutta la suite e compiliamo i Test Incident Report, il 20/12, scadenza interna per documenti e implementazione, scriviamo il Test Summary Report.

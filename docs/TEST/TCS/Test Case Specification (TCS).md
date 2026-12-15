@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.3 |
+| Versione Documento | 0.4 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -17,6 +17,7 @@ Software Engineering Project Specification
 | 09/12/2026 | 0.1 | Prima stesura: categorie e scelte, test frame e casi di test con input concreti e oracolo per le quattro funzionalità e i quattro metodi del Test Plan. | Team SmartFit |
 | 09/12/2026 | 0.2 | Revisione: messaggi e causali del varco allineati a RAD e ODD, procedura di TC_CA_2, riferimenti ai design goal e all'ODD corretti, contratti OCL riportati nel documento. | Team SmartFit |
 | 10/12/2026 | 0.3 | Flusso di eventi di 3.3 allineato al RAD (MU_4) e al sistema: pulsante «Salva e assegna» e titolo facoltativo della scheda. | Team SmartFit |
+| 15/12/2026 | 0.4 | Aggiunta la sezione 5 con i casi di test di RNF_S_2 (backup e ripristino), RNF_A_1 (disponibilità) e RNF_U_1 (usability test con utenti al primo utilizzo). | Team SmartFit |
 
 ## Membri del team
 
@@ -52,6 +53,14 @@ Software Engineering Project Specification
 - 4.3 GestioneSchedeFacade.consultaSchedaAttiva(utente)
 
 - 4.4 ControlloAccessiFacade.validaAccesso(disp, codiceLetto)
+
+- 5. Test case dei requisiti non funzionali
+
+- 5.1 Backup e ripristino della base dati (RNF_S_2)
+
+- 5.2 Disponibilità del servizio (RNF_A_1)
+
+- 5.3 Facilità di apprendimento (RNF_U_1)
 
 ## 1. Introduzione
 
@@ -349,3 +358,59 @@ Driver e stub: il test crea la facade con un mock di GestioneIscrittiFacade, il 
 | UT_CA_7 | EV3, TR2, AA2, CV2 | trovato true, abbonamentoAttivo true, certificatoValido true | comando SBLOCCA; transito Autorizzato. |
 
 In ogni caso il test controlla che registraTransito del mock di AccessiRepository sia stato chiamato esattamente una volta, con esito Autorizzato solo quando il comando è SBLOCCA e con una causale non vuota quando l'esito è Negato.
+
+## 5. Test case dei requisiti non funzionali
+
+Nelle prime versioni del documento RNF_U_1, RNF_A_1 e RNF_S_2 non avevano casi di test: li consideravamo misurabili solo con utenti reali o con il sistema in esercizio. In questa sezione li verifichiamo con tre prove che si possono fare già adesso. Non sono funzionalità con parametri di input, per cui non usiamo il category partition: per ogni prova diamo l'obiettivo, la procedura, i dati e l'oracolo, come per i casi di test di sistema. Responsabile delle tre prove è Mirko Cirillo.
+
+### 5.1 Backup e ripristino della base dati (RNF_S_2)
+
+Requisiti: RNF_S_2, DG_GAC_2. File: tests/backup/ripristino.test.ts, che prova lo script src/scripts/backup.mjs; si lancia da src/ con npm run test:backup.
+
+Lo script di backup è quello che in esercizio il pianificatore del Database Server lancia ogni settimana (SDD 3.4). A ogni esecuzione decide da solo cosa fare: un backup completo con pg_basebackup se non ce n'è uno degli ultimi 28 giorni, altrimenti un backup incrementale che parte dall'ultimo backup della catena, e nessun backup se l'ultimo ha meno di 6 giorni. Dopo il backup elimina le catene più vecchie di tre mesi, tenendo sempre l'ultima.
+
+Precondizione. Il test non usa la base dati di sviluppo. Crea con initdb un cluster PostgreSQL 17 temporaneo sulla porta 5433, configurato come il Database Server dell'SDD (summarize_wal attivo e archiviazione continua dei WAL in una cartella separata), ci applica le migrazioni di Prisma e lo popola con lo script dei dati di prova (sezione 2). La data dell'esecuzione è passata allo script, così il test simula due domeniche consecutive senza aspettare una settimana. L'impronta della base dati è, per ogni tabella, il numero di righe e l'md5 delle righe ordinate.
+
+| Test Case ID | Procedura | Oracolo |
+| --- | --- | --- |
+| TC_BK_1 | Prima esecuzione dello script, domenica 03/01/2027 alle 03:00; poi una seconda esecuzione lo stesso giorno. | La prima esecuzione crea un backup completo, che supera pg_verifybackup (checksum di tutti i file rispetto al manifest). La seconda non crea nulla. |
+| TC_BK_2 | Si modificano i dati (telefono di tutti gli iscritti e 2.000 e-mail registrate) e si salva l'impronta. Esecuzione dello script domenica 10/01/2027. Si ricombinano completo e incrementale con pg_combinebackup e si avvia il risultato sulla porta 5434. | Il backup è incrementale: il backup_label riporta INCREMENTAL FROM LSN, ci sono file INCREMENTAL e i dati occupano meno della metà del completo. La base dati ripristinata ha la stessa impronta salvata prima del backup. |
+| TC_BK_3 | Si modificano di nuovo i dati e si salva l'impronta. Il Database Server si ferma di colpo e la sua cartella dei dati viene cancellata. Si ricombinano completo e incrementale e si avvia il ripristino con i WAL archiviati (restore_command). | La base dati ripristinata ha l'impronta salvata prima del guasto: si recuperano anche le modifiche successive all'ultimo backup. |
+
+La politica di backup ha anche dieci test di unità in tests/unit/scripts/backup.test.ts. Il più importante simula otto settimane di esecuzioni e controlla che si alternino un backup completo e tre incrementali; gli altri provano l'eliminazione delle catene oltre i tre mesi.
+
+### 5.2 Disponibilità del servizio (RNF_A_1)
+
+Requisiti: RNF_A_1, DG_CA_2, RNF_P_1, RNF_P_2. Script: tests/load/disponibilita.js, con k6, sui dati di npm run carico:prepara.
+
+RNF_A_1 chiede il 99% di disponibilità negli orari di apertura. In esercizio va misurato su un mese (DG_CA_2); qui misuriamo la stessa grandezza su una finestra di prova, con il traffico di un pomeriggio normale e con un guasto provocato, per controllare che il sistema resti dentro la soglia anche quando deve ripartire.
+
+Precondizione. Il sistema gira in build di produzione (npm run build e npm start), con la base dati popolata da npm run db:seed e npm run carico:prepara.
+
+Procedura. Per 30 minuti una sonda controlla ogni 2 secondi i tre servizi centrali: la lettura di una credenziale al varco seguita dalla conferma del passaggio, il calendario dei corsi della web app dell'iscritto e la pagina di accesso del portale. Il controllo trova il sistema disponibile solo se il varco risponde SBLOCCA entro 1 secondo (oltre il secondo il varco resta chiuso, DG_CA_2) e le due pagine rispondono entro 2 secondi (RNF_P_2). Intanto 20 utenti virtuali fanno ingressi al varco e consultano il calendario. Dopo 10 minuti il processo Node.js viene terminato di forza, come in un crash, e subito riavviato con npm start, come farebbe il gestore dei servizi del sistema operativo in esercizio.
+
+| Test Case ID | Procedura | Oracolo |
+| --- | --- | --- |
+| TC_DS_1 | Sonda e traffico per 30 minuti, con il crash e il riavvio dell'Application Server dopo 10 minuti. | Almeno il 99% dei controlli trova il sistema disponibile (soglia servizio_disponibile di k6), cioè al massimo 18 secondi di indisponibilità su 30 minuti. |
+
+### 5.3 Facilità di apprendimento (RNF_U_1)
+
+Requisiti: RNF_U_1, DG_PC_4, DG_SA_3.
+
+RNF_U_1 si verifica solo con persone che non hanno mai visto SmartFit. Seguendo le slide sul testing, facciamo un usability test di tipo product test: i partecipanti usano il sistema funzionante per svolgere delle attività, noi li osserviamo senza aiutarli e misuriamo tempi ed errori.
+
+Obiettivo. Ogni partecipante, al primo utilizzo e senza formazione, completa l'operazione base del proprio ruolo entro 10 minuti (RNF_U_1); per l'iscritto la prenotazione, dall'apertura del calendario, richiede al massimo un minuto (DG_PC_4).
+
+Partecipanti. Almeno sei persone che non fanno parte del team e non hanno mai usato SmartFit, due per ruolo. Per la segreteria e il Personal Trainer cerchiamo persone che usano il computer per lavoro ma non conoscono il sistema; per l'iscritto persone che usano lo smartphone ogni giorno.
+
+Ambiente. Il sistema gira in locale come per i test di sistema, con i dati di prova e l'Orologio fissato (sezione 2). Segreteria e Personal Trainer usano il portale da un computer, l'iscritto la web app da uno smartphone collegato alla stessa rete. Prima di ogni partecipante la base dati si ripopola con npm run db:seed.
+
+Procedura. 1. Il facilitatore legge al partecipante solo il compito della tabella e gli consegna e-mail e password dell'account, più i dati da inserire scritti su un foglio; non spiega l'interfaccia. 2. Il cronometro parte quando il partecipante vede la pagina di accesso e si ferma al messaggio di esito positivo. 3. Il facilitatore annota tempo, errori (azioni sbagliate e messaggi di errore del sistema) ed eventuali richieste di aiuto, a cui non risponde; dopo 10 minuti o una rinuncia il compito non è superato. 4. Alla fine chiede al partecipante cosa lo ha messo in difficoltà. Il modulo delle osservazioni è in tests/usabilita/scheda-osservazione.md.
+
+| Test Case ID | Ruolo e dispositivo | Compito | Oracolo |
+| --- | --- | --- | --- |
+| TC_US_1 | Addetto alla Segreteria, computer | Registrare un nuovo iscritto con i dati anagrafici e il certificato medico del foglio e sottoscrivere il piano Trimestrale Sala e Corsi con decorrenza oggi (UC_GAC_1). | Iscritto registrato con abbonamento attivo entro 10 minuti, senza aiuto. |
+| TC_US_2 | Utente Iscritto (Giulia Bianchi), smartphone | Prenotare un posto alla sessione di Spinning di martedì 12/01/2027 alle 18:00 (UC_PC_1). | Prenotazione confermata entro 10 minuti dalla pagina di accesso, senza aiuto, e al massimo 1 minuto dall'apertura del calendario. |
+| TC_US_3 | Personal Trainer, computer | Comporre per Marco Verdi una scheda di quattro settimane con tre esercizi del catalogo e assegnarla (UC_SA_1). | Scheda salvata e assegnata entro 10 minuti, senza aiuto. |
+
+RNF_U_1 è verificato se tutti i partecipanti superano il compito. Ogni compito non superato, e ogni difficoltà segnalata da almeno due partecipanti, diventa un incidente nel Test Incident Report.

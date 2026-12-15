@@ -43,6 +43,20 @@ export default defineConfig({
           hookTimeout: 60000,
         },
       },
+      {
+        // Backup e ripristino (RNF_S_2): crea un cluster PostgreSQL temporaneo, non usa
+        // la base dati di sviluppo. Si lancia a parte con npm run test:backup.
+        root: radice,
+        resolve: { alias },
+        test: {
+          name: "backup",
+          environment: "node",
+          include: ["tests/backup/**/*.test.ts"],
+          setupFiles: ["tests/backup/setup.ts"],
+          testTimeout: 180000,
+          hookTimeout: 300000,
+        },
+      },
     ],
     coverage: {
       provider: "v8",

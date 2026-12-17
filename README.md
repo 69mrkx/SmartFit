@@ -7,6 +7,7 @@
 ![Prisma](https://img.shields.io/badge/ORM-Prisma-2D3748?logo=prisma&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Test-Vitest-6E9F18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/E2E-Playwright-2EAD33?logo=playwright&logoColor=white)
+
 Progetto di Ingegneria del Software (UNISA, A.A. 2026/2027), team NC32. La documentazione (RAD, SDD, ODD, Test Plan e TCS) è nella cartella `docs/`.
 
 Lo stack è quello fissato nell'SDD (3.3): Next.js con TypeScript, PostgreSQL 17 con Prisma, Zod per la validazione, Vitest con coverage v8 per i test di unità e di integrazione, Playwright per i test di sistema.

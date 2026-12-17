@@ -65,7 +65,7 @@ Software Engineering Project Specification
 
 ## 1. Introduzione
 
-In questo documento specifichiamo i casi di test elencati nella sezione 9 del Test Plan: per ogni funzionalità e per ogni metodo riportiamo le categorie e le scelte del category partition, e per ogni test frame un caso di test con i valori di input concreti e l'oracolo, cioè l'output atteso. Le annotazioni [error], [single], [property X] e [if X] sono quelle delle slide; come in BiblioNet, ogni scelta di errore è combinata con scelte valide delle categorie precedenti e aggiungiamo i frame corretti che portano a esiti diversi.
+In questo documento specifichiamo i casi di test elencati nella sezione 9 del Test Plan: per ogni funzionalità e per ogni metodo riportiamo le categorie e le scelte del category partition, e per ogni test frame un caso di test con i valori di input concreti e l'oracolo, cioè l'output atteso. Usiamo le annotazioni [error], [single], [property X] e [if X]; ogni scelta di errore è combinata con scelte valide delle categorie precedenti e aggiungiamo i frame corretti che portano a esiti diversi.
 
 Per non ripetere gli stessi dati in ogni caso, per ciascuna funzionalità diamo una sola volta la precondizione, il flusso di eventi e una tabella con il formato di ogni campo e il valore valido che usiamo. Nella tabella dei casi di test la colonna Input riporta solo i valori che cambiano rispetto a quelli validi; tutti gli altri campi hanno il valore della tabella. Gli identificativi sono quelli del Test Plan: TC_ seguito dall'area e dal numero per i test di sistema, UT_ per i test di unità.
 
@@ -399,7 +399,7 @@ Procedura. Per 30 minuti una sonda controlla ogni 2 secondi i tre servizi centra
 
 Requisiti: RNF_U_1, DG_PC_4, DG_SA_3.
 
-RNF_U_1 si verifica solo con persone che non hanno mai visto SmartFit. Seguendo le slide sul testing, facciamo un usability test di tipo product test: i partecipanti usano il sistema funzionante per svolgere delle attività, noi li osserviamo senza aiutarli e misuriamo tempi ed errori.
+RNF_U_1 si verifica solo con persone che non hanno mai visto SmartFit. Facciamo un usability test di tipo product test: i partecipanti usano il sistema funzionante per svolgere delle attività, noi li osserviamo senza aiutarli e misuriamo tempi ed errori.
 
 Obiettivo. Ogni partecipante, al primo utilizzo e senza formazione, completa l'operazione base del proprio ruolo entro 10 minuti (RNF_U_1); per l'iscritto la prenotazione, dall'apertura del calendario, richiede al massimo un minuto (DG_PC_4).
 

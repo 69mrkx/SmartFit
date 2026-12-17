@@ -59,7 +59,7 @@ Lo SOW chiede a ciascuno di noi di testare con il category partition esattamente
 
 ## 2. Relazione con altri documenti
 
-I test di sistema derivano dal RAD: ogni funzionalità testata corrisponde a un caso d'uso, i parametri vengono dal flusso principale e gli esiti attesi dai flussi alternativi e dalle exit condition. I test di integrazione seguono la decomposizione in sottosistemi dell'SDD (3.1 e 3.2), e gli strumenti sono quelli scelti nella 3.3 dell'SDD. Per i test di unità, a differenza di BiblioNet, usiamo le interfacce e i contratti OCL dell'ODD, da cui ricaviamo sia le categorie sia l'oracolo. I casi di test con i valori concreti sono nel Test Case Specification.
+I test di sistema derivano dal RAD: ogni funzionalità testata corrisponde a un caso d'uso, i parametri vengono dal flusso principale e gli esiti attesi dai flussi alternativi e dalle exit condition. I test di integrazione seguono la decomposizione in sottosistemi dell'SDD (3.1 e 3.2), e gli strumenti sono quelli scelti nella 3.3 dell'SDD. Per i test di unità usiamo le interfacce e i contratti OCL dell'ODD, da cui ricaviamo sia le categorie sia l'oracolo. I casi di test con i valori concreti sono nel Test Case Specification.
 
 ## 3. Panoramica del sistema
 
@@ -71,17 +71,17 @@ Non avendo lettori e tornelli reali, durante il testing il varco fisico è sosti
 
 Con il category partition testiamo le quattro funzionalità e i quattro metodi della sezione 9, tutti relativi a requisiti ad alta priorità: registrazione di un nuovo iscritto (RF_GAC_1, RF_GAC_2, RF_GAC_3), prenotazione di un posto a un corso (RF_PC_2, RF_PC_4), creazione e assegnazione di una scheda (RF_SA_2, RF_SA_3) e validazione dell'accesso al varco (RF_CA_1, RF_CA_2, RF_CA_3). Gli altri requisiti funzionali sono coperti da test di unità e di integrazione automatici, senza test frame formali.
 
-Verifichiamo inoltre i tre requisiti non funzionali che non si provano con i test funzionali: RNF_S_2 con una prova di backup e ripristino, RNF_A_1 con una prova di disponibilità e RNF_U_1 con un usability test (sezione 6). Per RNF_A_1 misuriamo la disponibilità su una finestra di prova e non sul mese di esercizio indicato in DG_CA_2. Non testiamo la comunicazione con dispositivi del varco reali. Come in BiblioNet, sono escluse dal category partition le funzionalità di sola visualizzazione (per esempio il calendario o il registro dei transiti) e quelle a priorità media (disdetta e subentro, catalogo esercizi), che proviamo solo con test di integrazione.
+Verifichiamo inoltre i tre requisiti non funzionali che non si provano con i test funzionali: RNF_S_2 con una prova di backup e ripristino, RNF_A_1 con una prova di disponibilità e RNF_U_1 con un usability test (sezione 6). Per RNF_A_1 misuriamo la disponibilità su una finestra di prova e non sul mese di esercizio indicato in DG_CA_2. Non testiamo la comunicazione con dispositivi del varco reali. Sono escluse dal category partition le funzionalità di sola visualizzazione (per esempio il calendario o il registro dei transiti) e quelle a priorità media (disdetta e subentro, catalogo esercizi), che proviamo solo con test di integrazione.
 
 ## 5. Pass/Fail criteria
 
-L'esito di un caso di test si decide confrontando l'output ottenuto con quello atteso dall'oracolo: per i test di sistema è il comportamento descritto nel caso d'uso, per i test di unità la postcondizione OCL del metodo. Seguendo le slide del corso, un test ha successo (pass) quando l'output è diverso da quello atteso, cioè quando rileva un malfunzionamento, e fallisce (fail) quando coincide. Vitest e Playwright usano la convenzione opposta; per ogni malfunzionamento rilevato apriamo un Test Incident Report.
+L'esito di un caso di test si decide confrontando l'output ottenuto con quello atteso dall'oracolo: per i test di sistema è il comportamento descritto nel caso d'uso, per i test di unità la postcondizione OCL del metodo. Seguiamo la convenzione per cui un test ha successo (pass) quando l'output è diverso da quello atteso, cioè quando rileva un malfunzionamento, e fallisce (fail) quando coincide. Vitest e Playwright usano la convenzione opposta; per ogni malfunzionamento rilevato apriamo un Test Incident Report.
 
 Il testing è considerato completo quando tutti i casi di test della sezione 9 sono stati eseguiti senza malfunzionamenti aperti, quando la branch coverage del codice dell'Application Logic è almeno del 75% e quando l'intera suite viene rieseguita come regressione a ogni modifica del sistema.
 
 ## 6. Approccio
 
-Il testing si compone di test di sistema, di integrazione e di unità. Come nel modello a V li progettiamo in quest'ordine, a partire da RAD, SDD e ODD, e li eseguiamo in ordine inverso. I test si scrivono insieme al codice e si allegano alla stessa pull request, come prevedono le linee guida del laboratorio. Al posto degli strumenti Java citati come esempio nello SOW usiamo i loro equivalenti per TypeScript (SDD 3.3): npm per la build, Vitest per i test di unità e di integrazione con i suoi mock al posto di Mockito e il modulo di coverage v8 al posto di JaCoCo, Playwright per i test di sistema e GitHub Actions per l'integrazione continua.
+Il testing si compone di test di sistema, di integrazione e di unità. Come nel modello a V li progettiamo in quest'ordine, a partire da RAD, SDD e ODD, e li eseguiamo in ordine inverso. I test si scrivono insieme al codice e si allegano alla stessa pull request. Al posto degli strumenti Java citati come esempio nello SOW usiamo i loro equivalenti per TypeScript (SDD 3.3): npm per la build, Vitest per i test di unità e di integrazione con i suoi mock al posto di Mockito e il modulo di coverage v8 al posto di JaCoCo, Playwright per i test di sistema e GitHub Actions per l'integrazione continua.
 
 Testing di sistema. I test di sistema provano SmartFit dalle stesse pagine usate dagli attori e sono scritti con Playwright. Il sistema gira in locale su una base dati PostgreSQL che prima di ogni test viene riportata a uno stato noto, con l'Orologio del sistema fissato a un istante stabilito, così i casi che dipendono da scadenze e orari danno sempre lo stesso esito. L'acceptance testing lo fa il project leader, che simula il cliente ripercorrendo gli scenari del RAD; non facciamo pilot e installation testing separati.
 
@@ -93,7 +93,7 @@ Attività aggiuntive. Prima della consegna eseguiamo con k6 le prove di carico d
 
 Per RNF_S_2 proviamo lo script di backup che in esercizio gira ogni settimana sul Database Server. Un test Vitest a parte (npm run test:backup) crea un cluster PostgreSQL temporaneo configurato come in SDD 3.4, esegue un backup completo e uno incrementale, simula la perdita della base dati e controlla che il ripristino, anche con i WAL archiviati, riporti esattamente i dati. Controlla anche che backup e WAL archiviati siano cifrati, cioè che senza la chiave i dati non si leggano.
 
-Per RNF_U_1 facciamo un usability test di tipo product test, come descritto nelle slide: almeno sei persone che non hanno mai usato SmartFit, due per ruolo, svolgono l'operazione base del proprio ruolo mentre le osserviamo senza aiutarle, e misuriamo tempo, errori e richieste di aiuto.
+Per RNF_U_1 facciamo un usability test di tipo product test: almeno sei persone che non hanno mai usato SmartFit, due per ruolo, svolgono l'operazione base del proprio ruolo mentre le osserviamo senza aiutarle, e misuriamo tempo, errori e richieste di aiuto.
 
 ## 7. Sospensione e ripristino
 
@@ -105,7 +105,7 @@ Serve un computer per ogni membro del team, con Node.js, PostgreSQL 17, Vitest, 
 
 ## 9. Test cases
 
-L'approccio per definire i test frame è il category partition: per ogni funzionalità e metodo individuiamo parametri e condizioni d'ambiente, li dividiamo in categorie e scelte e usiamo le annotazioni [error], [single], [property] e [if] delle slide per eliminare le combinazioni inutili. Categorie, scelte, test frame e valori di input sono nel Test Case Specification. La tabella riassume cosa testa ciascuno.
+L'approccio per definire i test frame è il category partition: per ogni funzionalità e metodo individuiamo parametri e condizioni d'ambiente, li dividiamo in categorie e scelte e usiamo le annotazioni [error], [single], [property] e [if] per eliminare le combinazioni inutili. Categorie, scelte, test frame e valori di input sono nel Test Case Specification. La tabella riassume cosa testa ciascuno.
 
 | Responsabile | Livello | Oggetto del test | Riferimenti | Casi di test |
 | --- | --- | --- | --- | --- |

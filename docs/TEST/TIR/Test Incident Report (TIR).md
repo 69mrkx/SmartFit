@@ -52,7 +52,7 @@ SmartFit è la piattaforma con cui un centro fitness gestisce iscritti, abboname
 
 In questo documento riportiamo l'esito delle esecuzioni dei test progettati nel Test Plan e nel Test Case Specification e descriviamo gli incidenti, cioè i malfunzionamenti e le anomalie emersi durante il testing che abbiamo dovuto analizzare. Per ogni incidente indichiamo il test o l'attività che lo ha rilevato, l'esito atteso e quello ottenuto, la causa, l'intervento deciso e l'esito della riesecuzione.
 
-A differenza di BiblioNet, che allega un foglio di lavoro, riportiamo le tabelle delle esecuzioni direttamente nel documento: i test sono tutti automatici e ogni esecuzione si ripete con un comando npm o k6 (sezione 5).
+Riportiamo le tabelle delle esecuzioni direttamente nel documento: i test sono tutti automatici e ogni esecuzione si ripete con un comando npm o k6 (sezione 5).
 
 ## 3. Relazione con altri documenti
 
@@ -123,7 +123,7 @@ Prima di queste esecuzioni la suite di unità e di integrazione è stata eseguit
 
 ## 6. Esito dei test case
 
-Come nel Test Plan, seguiamo la convenzione delle slide: un test ha successo quando rileva un malfunzionamento. Per evitare confusioni con Vitest e Playwright, che usano la convenzione opposta, nella colonna Esito scriviamo direttamente se il test ha rilevato o no un malfunzionamento. I test case delle sezioni da 6.1 a 6.4 sono stati eseguiti in E1 o in E2, quelli della sezione 6.6 in E7, E8 ed E12.
+Come nel Test Plan, seguiamo la convenzione per cui un test ha successo quando rileva un malfunzionamento. Per evitare confusioni con Vitest e Playwright, che usano la convenzione opposta, nella colonna Esito scriviamo direttamente se il test ha rilevato o no un malfunzionamento. I test case delle sezioni da 6.1 a 6.4 sono stati eseguiti in E1 o in E2, quelli della sezione 6.6 in E7, E8 ed E12.
 
 ### 6.1 Registrazione di un nuovo iscritto (UC_GAC_1)
 

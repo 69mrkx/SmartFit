@@ -104,7 +104,7 @@ I test di sistema sono scritti con Playwright e provano SmartFit dalle stesse pa
 | --- | --- | --- |
 | E2, 10/12/2026 | 0 | 66 |
 
-Come in BiblioNet, nella tabella i fallimenti sono i test che non hanno dato l'esito atteso. I 66 test comprendono tutti i 43 casi di test di sistema del Test Case Specification e 23 test delle funzionalità escluse dal category partition.
+Nella tabella i fallimenti sono i test che non hanno dato l'esito atteso. I 66 test comprendono tutti i 43 casi di test di sistema del Test Case Specification e 23 test delle funzionalità escluse dal category partition.
 
 | Area | Casi del TCS | Altri test | Totale |
 | --- | --- | --- | --- |

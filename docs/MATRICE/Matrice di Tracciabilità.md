@@ -6,7 +6,7 @@ Software Engineering Project Specification
 | --- | --- |
 | Nome Progetto | SmartFit |
 | Team / Autori | Mirko Cirillo, Pasquale Sicignano, Vincenzo Ruggiero, Ruben Rocco Saulle |
-| Versione Documento | 0.4 |
+| Versione Documento | 0.5 |
 | Data di Rilascio |  |
 | Repository GitHub | https://github.com/69mrkx/SmartFit |
 
@@ -18,6 +18,7 @@ Software Engineering Project Specification
 | 15/12/2026 | 0.2 | RNF_S_2 e RNF_A_1 verificati con le prove TC_BK_1 – TC_BK_3 e TC_DS_1 (esecuzioni E7 ed E8); RNF_U_1 collegato all'usability test TC_US_1 – TC_US_3, ancora da eseguire. | Team SmartFit |
 | 15/12/2026 | 0.3 | Esiti di RNF_P_2 e RNF_P_3 aggiornati con la chiusura di TI_2 (esecuzioni E9 – E11). | Team SmartFit |
 | 15/12/2026 | 0.4 | RNF_S_2 esteso alla cifratura dei backup (TC_BK_4, esecuzione E12). | Team SmartFit |
+| 17/12/2026 | 0.5 | Modifica riferimenti | Team SmartFit |
 
 ## Membri del team
 
@@ -46,15 +47,15 @@ Software Engineering Project Specification
 
 ## 1. Introduzione
 
-La matrice di tracciabilità collega ogni requisito di SmartFit ai prodotti che lo realizzano e lo verificano: scenari e casi d'uso del RAD, design goal e sottosistemi dell'SDD, classi dell'ODD e del codice, casi di test del Test Case Specification ed esiti riportati nel Test Incident Report e nel Test Summary Report. Le slide del corso indicano la tracciabilità tra le qualità da controllare nella validazione dei requisiti: ogni comportamento del sistema deve poter essere ricondotto a un requisito funzionale. Con la matrice possiamo anche leggere al contrario quali requisiti sono stati testati e con quale esito, e quali no.
+La matrice di tracciabilità collega ogni requisito di SmartFit ai prodotti che lo realizzano e lo verificano: scenari e casi d'uso del RAD, design goal e sottosistemi dell'SDD, classi dell'ODD e del codice, casi di test del Test Case Specification ed esiti riportati nel Test Incident Report e nel Test Summary Report. La tracciabilità è una delle qualità da controllare nella validazione dei requisiti: ogni comportamento del sistema deve poter essere ricondotto a un requisito funzionale. Con la matrice possiamo anche leggere al contrario quali requisiti sono stati testati e con quale esito, e quali no.
 
-Il RAD di BiblioNet rimanda a un documento di matrice di tracciabilità che non fa parte del materiale del corso, quindi non abbiamo un modello da seguire per il formato. Abbiamo scelto una tabella per area del RAD, divisa in due parti per restare leggibile: la prima va dal requisito all'analisi e al system design, la seconda dall'object design ai test.
+Abbiamo scelto una tabella per area del RAD, divisa in due parti per restare leggibile: la prima va dal requisito all'analisi e al system design, la seconda dall'object design ai test.
 
 ## 2. Relazione con altri documenti
 
 Requirements Analysis Document (versione 1.6). Da qui vengono gli identificativi dei requisiti funzionali (RF_) e non funzionali (RNF_), degli scenari (SC_), dei casi d'uso (UC_), dei sequence diagram (SD_) e degli statechart (ST_).
 
-System Design Document (versione 1.4). Da qui vengono i design goal (DG_) con i requisiti a cui rimandano (1.2) e i sottosistemi della decomposizione (3.2).
+System Design Document (versione 1.6). Da qui vengono i design goal (DG_) con i requisiti a cui rimandano (1.2) e i sottosistemi della decomposizione (3.2).
 
 Object Design Document. I nomi delle classi e dei metodi sono quelli delle interfacce dell'ODD, che coincidono con le classi del codice in src/logic.
 

@@ -25,7 +25,7 @@ Software Engineering Project Specification
 | 07/12/2026 | 0.9 | Servizi dei sottosistemi (4) e Glossario (5); acronimi di 1.3 separati dai termini del glossario. | Team SmartFit |
 | 07/12/2026 | 1.0 | Revisione di coerenza: tecnologie (Node.js, Next.js, PostgreSQL) in tutto il documento, strumenti di build e test dell'ambiente npm al posto di quelli Java, rimandi tra sezioni. | Team SmartFit |
 | 07/12/2026 | 1.1 | Rimando al Glossario (5) in chiusura della 1.3; verificato sul RAD (ST_PC_1) che le sessioni di corso sono create dal Personal Trainer, con 3.2, 3.5 e 4 allineate. | Mirko Cirillo |
-| 07/12/2026 | 1.2 | Revisione del testo per renderlo più scorrevole (meno elenchi, grassetti e corsivi superflui); diagrammi di decomposizione (3.2) e di deployment (3.3) ridisegnati con la notazione delle slide del corso: sottosistemi come package, nodi 3D con componenti. | Team SmartFit |
+| 07/12/2026 | 1.2 | Revisione del testo per renderlo più scorrevole (meno elenchi, grassetti e corsivi superflui); diagrammi di decomposizione (3.2) e di deployment (3.3) ridisegnati in notazione UML: sottosistemi come package, nodi 3D con componenti. | Team SmartFit |
 | 10/12/2026 | 1.3 | Allineamento al sistema implementato: nel capitolo 4 aggiunti i servizi introdotti durante l'implementazione, con l'eliminazione delle sessioni e la consultazione dei prenotati da parte del Personal Trainer (RF_PC_5); in 2.2 aggiornati InterfacciaPersonalTrainer, GestionePrenotazioni e Notifiche; in DG_SA_2 i valori massimi dei parametri della scheda; in 4.8 l'identificativo del dispositivo nel percorso degli endpoint. Chiave dei dispositivi del varco salvata come hash SHA-256 invece che Argon2 (DG_GAC_1, DG_CA_1, 3.3 e 3.5); risultati delle prove di carico in DG_CA_1 e DG_PC_2. | Team SmartFit |
 | 10/12/2026 | 1.4 | Risultati delle prove di carico eseguite con k6 in DG_CA_1 e DG_PC_2 e nel trade-off DG_CA_1 vs DG_CA_4, con il rimando al Test Incident Report. | Team SmartFit |
 | 15/12/2026 | 1.5 | Apertura anticipata delle connessioni all'avvio (3.7) e nuovi risultati di DG_PC_2 dopo la chiusura di TI_2; corretta la formattazione di tre voci del glossario. | Team SmartFit |
@@ -90,13 +90,13 @@ Il RAD descriveva SmartFit dal punto di vista di chi lo usa: cosa deve fare e co
 
 ### 1.2 Obiettivi di design (Design Goal)
 
-I design goal sono le qualità che SmartFit deve privilegiare e sono il criterio con cui abbiamo preso le decisioni dei capitoli successivi. Li abbiamo ricavati dai requisiti non funzionali del RAD, dagli obiettivi e dai criteri di successo (RAD 1.3) e dal dominio. Ogni area ne ha da due a quattro, classificati nei cinque gruppi di Bruegge e Dutoit (Performance, Dependability, Cost, Maintenance, End User) e collegati ai requisiti da cui derivano. In 1.2.5 sono ordinati per priorità e in 1.2.6 sono risolti i conflitti tra coppie di goal.
+I design goal sono le qualità che SmartFit deve privilegiare e sono il criterio con cui abbiamo preso le decisioni dei capitoli successivi. Li abbiamo ricavati dai requisiti non funzionali del RAD, dagli obiettivi e dai criteri di successo (RAD 1.3) e dal dominio. Ogni area ne ha da due a quattro, classificati in cinque gruppi (Performance, Dependability, Cost, Maintenance, End User) e collegati ai requisiti da cui derivano. In 1.2.5 sono ordinati per priorità e in 1.2.6 sono risolti i conflitti tra coppie di goal.
 
 #### 1.2.1 Design Goal area GAC (Gestione Anagrafica, Abbonamenti e Certificati)
 
 I goal dell'area GAC riguardano i dati gestiti dalla segreteria (anagrafica, abbonamenti e certificati medici) e le credenziali di accesso: riservatezza, correttezza dei dati su cui si basa il varco, robustezza dell'inserimento e tempi allo sportello.
 
-| ID | Categoria (Bruegge) | Descrizione | Deriva da |
+| ID | Categoria | Descrizione | Deriva da |
 | --- | --- | --- | --- |
 | DG_GAC_1 | Dependability (sicurezza) | Riservatezza dei dati. Ogni utente entra con e-mail e password e può usare solo le funzioni del proprio ruolo. Le password e le chiavi dei dispositivi del varco non sono mai salvate in chiaro, ma solo come hash. Il file del certificato medico è conservato cifrato e lo può aprire solo la segreteria: agli altri sottosistemi arriva soltanto l'esito di idoneità (valido o non valido). Lo verifichiamo con test di accesso per ogni ruolo e controllando come sono memorizzati i dati. | RF_GAC_3; RF_GAC_4; RNF_LE_1; UC_GAC_1 (requisiti speciali) |
 | DG_GAC_2 | Dependability (affidabilità) | Correttezza dei dati di idoneità. Lo stato dell'abbonamento e la validità del certificato, su cui decide il varco, non devono mai far risultare idoneo un iscritto che non lo è. La scadenza dell'abbonamento la calcola il sistema (decorrenza più durata del piano) e non la inserisce l'addetto; la validità del certificato dipende dalla sua data di scadenza. Un rinnovo crea un nuovo abbonamento e lascia intatti quelli precedenti. Anagrafica e storico sono protetti dalla perdita con il backup automatico incrementale settimanale. | RF_GAC_2; RF_GAC_3; RNF_S_2; 1.3 Obiettivo 1; UC_GAC_1 (4c) |
@@ -107,7 +107,7 @@ I goal dell'area GAC riguardano i dati gestiti dalla segreteria (anagrafica, abb
 
 I goal dell'area PC riguardano le prenotazioni dell'Utente Iscritto: rispetto della capienza e dell'ordine della lista d'attesa, tenuta nei picchi di richieste, tempi di risposta e rapidità della prenotazione dall'app.
 
-| ID | Categoria (Bruegge) | Descrizione | Deriva da |
+| ID | Categoria | Descrizione | Deriva da |
 | --- | --- | --- | --- |
 | DG_PC_1 | Dependability (affidabilità) | Capienza mai superata. Nessuna sessione accetta prenotazioni oltre la capienza massima, nemmeno quando più utenti chiedono l'ultimo posto nello stesso istante: chi arriva dopo si vede proporre la lista d'attesa. Un utente non può avere due prenotazioni, o una prenotazione e un posto in lista, per la stessa sessione. Il posto lasciato libero da una disdetta va una sola volta al primo della lista, e chi lo seguiva sale di una posizione. I posti disponibili mostrati corrispondono sempre alle prenotazioni registrate. | 1.3 Obiettivo 3 e Criteri di successo; RF_PC_2; RF_PC_3; RF_PC_4; UC_PC_1 (8a, 8b, exit condition) |
 | DG_PC_2 | Performance (throughput) | Picchi all'apertura delle prenotazioni. Il sistema regge almeno 100 richieste concorrenti di prenotazione o di iscrizione in lista d'attesa senza perdere transazioni e restando nei tempi di DG_PC_3. Per verificarlo simuliamo con una prova di carico l'apertura delle prenotazioni di un corso a numero chiuso. Abbiamo eseguito la prova con k6 su un portatile, con 100 conferme contemporanee per una sessione da 20 posti: la capienza è sempre stata rispettata e nessuna richiesta è andata persa. Nelle prime prove il 99° percentile è stato di 2,22 secondi nella prima prova dopo l'avvio del server e di 1,71 e 1,66 secondi nelle successive, al limite di DG_PC_3: dopo un avvio le prime richieste dovevano aprire ognuna la propria connessione al database. Da quando il server apre le connessioni all'avvio (3.7), tre prove fatte ciascuna subito dopo un avvio hanno dato 1,24, 1,20 e 1,16 secondi (Test Incident Report, TI_2). | RNF_P_3; RF_PC_2; RF_PC_4; UC_PC_1 (requisiti speciali) |
@@ -118,7 +118,7 @@ I goal dell'area PC riguardano le prenotazioni dell'Utente Iscritto: rispetto de
 
 I goal dell'area SA riguardano la composizione e l'assegnazione delle schede da parte del Personal Trainer: tempi di salvataggio, correttezza dei dati, facilità d'uso e indipendenza del modulo.
 
-| ID | Categoria (Bruegge) | Descrizione | Deriva da |
+| ID | Categoria | Descrizione | Deriva da |
 | --- | --- | --- | --- |
 | DG_SA_1 | Performance (tempo di risposta) | Salvataggio rapido della scheda. Una nuova scheda di allenamento viene salvata entro 2 secondi con una connessione di almeno 10 Mbit/s, come misurato nelle prove di prestazione. | RNF_P_2; RF_SA_2; UC_SA_1 |
 | DG_SA_2 | Dependability (robustezza) | Nessuna scheda con dati non validi. La scheda non viene salvata se l'iscritto non esiste, se un esercizio non è nel catalogo o se un valore è fuori dominio: serie, ripetizioni e recupero (in secondi) sono interi maggiori di zero, il carico (in kg) è maggiore o uguale a zero. Ci sono anche dei massimi, per fermare gli errori di battitura: 99 serie, 999 ripetizioni, 3600 secondi di recupero, 9999,99 kg e 30 esercizi per scheda. | RNF_U_2; RF_SA_2; RF_SA_3; UC_SA_1 |
@@ -129,7 +129,7 @@ I goal dell'area SA riguardano la composizione e l'assegnazione delle schede da 
 
 I goal dell'area CA riguardano la validazione degli accessi al varco: tempi di risposta, disponibilità, sicurezza della decisione e facilità di sostituire i dispositivi.
 
-| ID | Categoria (Bruegge) | Descrizione | Deriva da |
+| ID | Categoria | Descrizione | Deriva da |
 | --- | --- | --- | --- |
 | DG_CA_1 | Performance (tempo di risposta e throughput) | Tempo di risposta al varco. Lettura dell'identificativo, verifica di abbonamento e certificato e invio del comando al tornello devono stare sotto il secondo, altrimenti all'ingresso si forma la coda. Consideriamo il goal raggiunto se nelle prove di carico con almeno 100 richieste concorrenti il 99° percentile resta sotto 1 secondo e non si perde nessuna transazione. Nella prima prova, su un portatile con 100 letture contemporanee, il 99° percentile era di circa 3,5 secondi, quasi tutti spesi a verificare con Argon2 la chiave del dispositivo; con SHA-256 (3.5) è sceso a circa 0,5 secondi. La prova con k6, con 100 dispositivi per un minuto e oltre 10.000 richieste, ha dato un 99° percentile di 0,46 secondi senza richieste fallite (Test Incident Report, TI_1). | RF_CA_1; RF_CA_2; RNF_P_1; RNF_P_3 |
 | DG_CA_2 | Dependability (disponibilità e affidabilità) | Disponibilità e affidabilità della verifica. I servizi centrali da cui dipende il varco sono disponibili almeno per il 99% degli orari di apertura, misurato su base mensile, perché il varco non funziona offline. Se il sistema centrale risponde entro 1 secondo, un iscritto in regola con una credenziale riconosciuta entra sempre (nessun falso negativo). Un iscritto in regola può essere respinto solo se il sistema centrale è irraggiungibile o non risponde in tempo; respingere una credenziale non riconosciuta non è un falso negativo. | RNF_A_1; RF_CA_2; 1.3 Criteri di successo; Ambito 1.2 (niente funzionamento offline); UC_CA_1 (4a, flusso di errore) |
@@ -215,8 +215,6 @@ I termini di progettazione che usiamo nel documento (sottosistema, layer, nodo, 
 
 - B. Bruegge, A. H. Dutoit, Object-Oriented Software Engineering: Using UML, Patterns, and Java, 3ª edizione, Pearson Prentice Hall, 2010.
 
-- F. Ferrucci, slide del corso di Ingegneria del Software, A.A. 2026/27, Lezioni 08 e 09 (System Design).
-
 - Regolamento (UE) 2016/679 del Parlamento europeo e del Consiglio (GDPR).
 
 - Repository del progetto: https://github.com/69mrkx/SmartFit
@@ -298,7 +296,7 @@ Il sistema è diviso in undici sottosistemi. Nell'Application Logic c'è un sott
 
 #### Diagramma di decomposizione
 
-Come nelle slide del corso, ogni sottosistema è disegnato come un package UML e i layer come package che li contengono. Le frecce tratteggiate sono dipendenze: il sottosistema da cui parte la freccia usa i servizi di quello a cui arriva.
+Ogni sottosistema è disegnato come un package UML e i layer come package che li contengono. Le frecce tratteggiate sono dipendenze: il sottosistema da cui parte la freccia usa i servizi di quello a cui arriva.
 
 *[Figura: vedere il documento .docx]*
 
@@ -332,7 +330,7 @@ Ogni sottosistema dell'Application Logic contiene le classi di una sola area del
 
 L'accoppiamento è basso: le sei dipendenze vanno tutte in un verso solo e non formano cicli. Ogni sottosistema espone un'unica interfaccia di servizi (capitolo 4), quindi una modifica interna non si propaga. Le entity di un'area le gestisce solo il suo sottosistema; GestionePrenotazioni e ControlloAccessi, per esempio, non leggono UtenteIscritto direttamente ma lo chiedono a GestioneIscritti. Proprio perché è usato da tre sottosistemi, GestioneIscritti è quello la cui interfaccia va definita per prima: una sua modifica si sentirebbe su PC, SA e CA.
 
-Ogni layer contiene al massimo sei sottosistemi e i layer sono tre, quindi restiamo nei limiti di 7±2 sottosistemi per layer e 5±2 layer indicati da Bruegge e Dutoit.
+Ogni layer contiene al massimo sei sottosistemi e i layer sono tre, quindi restiamo nei limiti di 7±2 sottosistemi per layer e 5±2 layer.
 
 ### 3.3 Mapping hardware/software
 
@@ -353,7 +351,7 @@ In questa sezione assegniamo i sottosistemi ai nodi su cui girano, indichiamo i 
 
 #### Deployment diagram
 
-Seguendo la notazione delle slide e dell'esempio BiblioNet, i nodi sono box 3D, i sottosistemi compaiono come componenti dentro il nodo su cui girano e le linee tra i nodi sono associazioni di comunicazione con il protocollo indicato come stereotipo.
+Nel diagramma i nodi sono box 3D, i sottosistemi compaiono come componenti dentro il nodo su cui girano e le linee tra i nodi sono associazioni di comunicazione con il protocollo indicato come stereotipo.
 
 *[Figura: vedere il documento .docx]*
 
